@@ -105,3 +105,35 @@ describe("match the font family names of @font-face case-insensitively", () => {
     expect(purgedCSS.includes("other.woff2")).toBe(false);
   });
 });
+
+describe("font faces sharing a name, used by the font shorthand of another file", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<p class="title"></p>', extension: "html" }],
+      css: [
+        { raw: `.title { font: 700 2rem Brand, sans-serif; }` },
+        {
+          raw: `
+            @font-face { font-family: "Brand"; font-weight: 400; src: url(brand-400.woff2); }
+            @font-face { font-family: "Brand"; font-weight: 700; src: url(brand-700.woff2); }
+            @font-face { font-family: "Other"; font-weight: 400; src: url(other-400.woff2); }
+            @font-face { font-family: "Other"; font-weight: 700; src: url(other-700.woff2); }
+          `,
+        },
+      ],
+      fontFace: true,
+    });
+    purgedCSS = resultPurge.map((result) => result.css).join("\n");
+  });
+
+  it("keeps every font face with the used name", () => {
+    expect(purgedCSS.includes("brand-400.woff2")).toBe(true);
+    expect(purgedCSS.includes("brand-700.woff2")).toBe(true);
+  });
+
+  it("removes every font face with the unused name", () => {
+    expect(purgedCSS.includes("other-400.woff2")).toBe(false);
+    expect(purgedCSS.includes("other-700.woff2")).toBe(false);
+  });
+});

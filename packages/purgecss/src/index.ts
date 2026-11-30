@@ -1487,8 +1487,12 @@ class PurgeCSS {
    */
   public removeUnusedFontFaces(): void {
     // a font face is used by the font shorthands and custom properties
-    // ending with its name
+    // ending with its name. Several font faces often share a name, e.g. one
+    // per weight or unicode range: each name is only matched once
+    const checkedNames = new Set<string>();
     for (const { name } of this.atRules.fontFace) {
+      if (this.usedFontFaces.has(name) || checkedNames.has(name)) continue;
+      checkedNames.add(name);
       for (const fontValue of this.fontValues) {
         if (fontValue === name || fontValue.endsWith(` ${name}`)) {
           this.usedFontFaces.add(name);
