@@ -61,9 +61,9 @@
     },
     {
       "number": 1593,
-      "state": "commented",
-      "updated_at": "2026-11-23",
-      "note": "Cases 2+3 in #1594; case 1 in #1600. Linked both on issue. Close once both merged. No new activity 11-23."
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-01",
+      "note": "Fully fixed on main: #1594 (cases 2+3) and #1600 (case 1) merged 11-30. Suggested Close issue in 2026-12 monthly; no comment posted (already said close once both merged)."
     }
   ],
   "fixes": [
@@ -71,9 +71,9 @@
       "issue": 1593,
       "pr": 1594,
       "branch": "repo-assist/fix-issue-1593-font-face-keyframes-uses",
-      "status": "open",
-      "updated_at": "2026-11-21",
-      "note": "#1594 = cases 2+3 (fontFace font shorthand/var/case, -webkit-animation). #1600 = case 1 (branch repo-assist/fix-issue-1593-case-insensitive-selectors-7ed955bafd9e75b4). Both clean with main ee99627 (11-21)."
+      "status": "merged",
+      "updated_at": "2026-12-01",
+      "note": "#1594 + #1600 merged 2026-11-30. Remove this record once #1593 is closed."
     }
   ],
   "checks": [
@@ -97,33 +97,33 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-11-22",
-      "result": "2026-11-22 PM: main 747 tests; purgecss lines 99.4% after #1543/#1577 (uncovered = defensive branches index.ts 443/659/1155, bin.ts 92); rollup gaps = Vite child process. No PR.",
+      "checked_at": "2026-12-01",
+      "result": "12-01: main purgecss 351 tests, lines 99.4% after #1594/#1600 (uncovered: index.ts 443/668/1175 defensive, bin.ts 92; ExtractorResultSets 120/130/140 = unused default params). No PR.",
       "follow_up": "Revisit only after new code lands."
     },
     {
       "area": "code",
-      "checked_at": "2026-11-22",
-      "result": "2026-11-22 PM: draft PR repo-assist/fix-nested-at-rule-declarations: evaluateAtRule read decls only in nested @media/@supports and only with variables, so keyframes/fontFace/vars used in nested at-rules or @page were removed. Excludes @font-face.",
-      "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Minor: var() regex case-sensitive (VAR())."
+      "checked_at": "2026-12-01",
+      "result": "12-01: draft PR case-insensitive property names/var() (FONT-FAMILY, ANIMATION, VAR()) for fontFace/keyframes/variables; use side only. Definition side (@FONT-FACE/@KEYFRAMES/@PROPERTY, FONT-FAMILY descriptor) left: never collected so always kept.",
+      "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Optional low-value: uppercase at-rule names on definition side (only purges more)."
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-11-22",
-      "result": "2026-11-22: pnpm audit still only dev glob GHSA-3g3m-2fjr-6pw4 via jest; pnpm outdated minor/patch only; CI actions current; Dependabot monthly, none open.",
+      "checked_at": "2026-12-01",
+      "result": "2026-12-01: pnpm audit still only dev glob GHSA-3g3m-2fjr-6pw4 via jest.",
       "follow_up": "No bundling needed while Dependabot runs monthly. glob override suggest-only (pnpm-workspace.yaml)."
     },
     {
       "area": "release",
-      "checked_at": "2026-11-21",
-      "result": "2026-11-21: main has 20 changeset files since 9.1.0 incl. #1603 minor -> suggest 9.2.0.",
+      "checked_at": "2026-12-01",
+      "result": "2026-12-01: main has 22 changeset files since 9.1.0 incl. #1603 minor -> suggest 9.2.0.",
       "follow_up": "Release PR touches package.json (protected) -> suggest only."
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-11-30",
-      "result": "11-30 (run 46384952309): main 4e3cc03; 8 RA PR heads unchanged since 11-23 (merge clean, CI green per 11-29), no reviews/comments, no monthly checkboxes ticked. #1495/#1502 conflict. 11-24 runs failed (infra). 11-25..11-30 runs noop.",
-      "follow_up": "8 open RA PRs -> next scheduled run maintenance-only (Tasks 6,1,2). push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
+      "checked_at": "2026-12-01",
+      "result": "12-01 (run 46564157794): main c36a02a. Merged 11-30: #1594 #1600 #1616 #1620. Open RA PRs: #1604 #1615 #1618 #1619 + new case-insensitive property names draft (branch repo-assist/fix-case-insensitive-property-names). All merge clean; main+4 PRs build, 806 tests pass.",
+      "follow_up": "5 open RA PRs (below cap 8). push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
     },
     {
       "area": "ci",
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-11-30. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. Dec 1: close #1544, open 2026-12 monthly (carry over all pending items)."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-01. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (created 12-01; #1544 closed)."
     }
   ]
 }
