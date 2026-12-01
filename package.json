@@ -23,7 +23,7 @@
     "acorn-walk": "^8.3.5",
     "eslint": "^10.13.0",
     "eslint-plugin-tsdoc": "^0.5.4",
-    "globals": "^17.13.0",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "prettier": "^3.9.10",
