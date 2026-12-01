@@ -6,7 +6,7 @@
     "@changesets/cli": "^3.0.3",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
-    "@microsoft/api-documenter": "^7.30.17",
+    "@microsoft/api-documenter": "^7.30.21",
     "@microsoft/api-extractor": "^7.59.3",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-typescript": "^12.3.0",
