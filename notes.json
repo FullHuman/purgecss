@@ -97,9 +97,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-01",
-      "result": "12-01: main purgecss 351 tests, lines 99.4% after #1594/#1600 (uncovered: index.ts 443/668/1175 defensive, bin.ts 92; ExtractorResultSets 120/130/140 = unused default params). No PR.",
-      "follow_up": "Revisit only after new code lands."
+      "checked_at": "2026-12-03",
+      "result": "12-03: all pkgs coverage checked. Draft PR branch repo-assist/test-rollup-vite-base-asset-urls: Vite base /app + ./ with custom outDir (real Vite build tests; child process hides coverage). postcss content-cache delegations, gulp defensive branches, jsx/pug branch gaps: low value, no PR.",
+      "follow_up": "Rollup lines 148-162/240-260/683/711 run in child process (not counted). Revisit only after new code lands."
     },
     {
       "area": "code",
@@ -121,15 +121,15 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-02",
-      "result": "12-02 (run 46867396577): main c36a02a. Open RA PRs #1604 #1615 #1618 #1619 #1623 + new ESM glob fix draft; no human comments; all merge clean with main and each other.",
-      "follow_up": "6 open RA PRs (cap 8). push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
+      "checked_at": "2026-12-03",
+      "result": "12-03 (run 47135782374): main c36a02a. Open RA PRs #1604 #1615 #1618 #1619 #1623 #1637 + new rollup test draft; only Vercel bot comments; all merge clean with main.",
+      "follow_up": "7 open RA PRs (cap 8). push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
     },
     {
       "area": "ci",
       "checked_at": "2026-12-02",
       "result": "12-02: filed issue: build-and-test on:[push,pull_request] runs matrix twice per same-repo PR; proposed push:[main]+pull_request+workflow_dispatch. Workflow files: issue not PR (token may lack workflows perm).",
-      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm; keep env+PATH for pnpm/git commit. Run jest from package dir."
+      "follow_up": "Issue #1638 filed 12-02. Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm; keep env+PATH for pnpm AND git commit (husky hook runs pnpm). Run jest from package dir."
     },
     {
       "area": "qa",
@@ -226,12 +226,12 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-01. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (created 12-01; #1544 closed)."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-03. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
     },
     {
       "task": 4,
       "item": "ci-duplicate-runs",
-      "note": "Issue filed 12-02 (CI runs twice per same-repo PR). If maintainer agrees, they apply the on: block; do not open a workflow-file PR unless asked."
+      "note": "Issue #1638 filed 12-02 (CI runs twice per same-repo PR). If maintainer agrees, they apply the on: block; do not open a workflow-file PR unless asked."
     }
   ]
 }
