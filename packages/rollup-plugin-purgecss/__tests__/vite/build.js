@@ -10,6 +10,7 @@
 //   (a copy of the plugin in `build.rolldownOptions.plugins`) or "post" (in
 //   `plugins` with `enforce: "post"`)
 //   viteBuild: options merged into the `build` options of Vite
+//   base: public base path of Vite, "/" by default
 require("ts-node").register({
   transpileOnly: true,
   compilerOptions: { module: "CommonJS" },
@@ -18,7 +19,12 @@ const purgecss = require("../../src").default;
 
 (async () => {
   const [root, json] = process.argv.slice(2);
-  const { options, placement = "plugins", viteBuild = {} } = JSON.parse(json);
+  const {
+    options,
+    placement = "plugins",
+    viteBuild = {},
+    base,
+  } = JSON.parse(json);
   const { captureOutput, ...pluginOptions } = options;
   let styles;
   if (captureOutput) {
@@ -50,6 +56,7 @@ const purgecss = require("../../src").default;
   try {
     result = await build({
       root,
+      base,
       configFile: false,
       logLevel: "warn",
       customLogger: logger,
