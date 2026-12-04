@@ -2,7 +2,11 @@ name: Build / Test
 permissions:
   contents: read
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
