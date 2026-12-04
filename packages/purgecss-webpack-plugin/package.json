@@ -47,7 +47,7 @@
     "url": "https://github.com/FullHuman/purgecss/issues"
   },
   "devDependencies": {
-    "@rspack/core": "2.3.1",
+    "@rspack/core": "2.3.5",
     "css-loader": "^7.1.5",
     "fast-glob": "^3.3.3",
     "mini-css-extract-plugin": "^2.10.2",
