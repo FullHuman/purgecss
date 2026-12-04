@@ -12,7 +12,7 @@
     "@rollup/plugin-typescript": "^12.3.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.6",
-    "@typescript-eslint/eslint-plugin": "^8.71.1",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "@vuepress/bundler-vite": "^2.0.0-rc.31",
     "@vuepress/plugin-markdown-tab": "^2.0.0-rc.137",
