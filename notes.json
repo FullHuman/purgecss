@@ -103,15 +103,15 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-01",
-      "result": "12-01: draft PR case-insensitive property names/var() (FONT-FAMILY, ANIMATION, VAR()) for fontFace/keyframes/variables; use side only. Definition side (@FONT-FACE/@KEYFRAMES/@PROPERTY, FONT-FAMILY descriptor) left: never collected so always kept.",
-      "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Optional low-value: uppercase at-rule names on definition side (only purges more)."
+      "checked_at": "2026-12-04",
+      "result": "12-04: draft PR branch repo-assist/fix-quoted-keyframes-names: @keyframes \"spin\" vs animation: spin (and reverse, and safelist) compared with quotes -> used keyframes removed. Fix in removeUnusedKeyframes only (no overlap with #1623).",
+      "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Quoted keyframes names with spaces/commas still unmatched (rare)."
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-02",
-      "result": "12-02: 12 Dependabot PRs #1625-#1636 (12-01) all pass CI 22/24/26. Not bundled: maintainer merges them individually within days. pnpm audit: only dev glob GHSA-3g3m-2fjr-6pw4.",
-      "follow_up": "No bundling while Dependabot runs monthly and maintainer merges. glob override suggest-only (pnpm-workspace.yaml)."
+      "checked_at": "2026-12-04",
+      "result": "12-04: maintainer merged #1625 #1626 #1636 on 12-04. Open: #1627-#1635 + #1640 #1641 (12-04), all pass CI 22/24/26. Not bundled: maintainer merges them individually.",
+      "follow_up": "No bundling while maintainer merges. glob override GHSA-3g3m-2fjr-6pw4 suggest-only (pnpm-workspace.yaml)."
     },
     {
       "area": "release",
@@ -121,9 +121,9 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-03",
-      "result": "12-03 (run 47135782374): main c36a02a. Open RA PRs #1604 #1615 #1618 #1619 #1623 #1637 + new rollup test draft; only Vercel bot comments; all merge clean with main.",
-      "follow_up": "7 open RA PRs (cap 8). push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
+      "checked_at": "2026-12-04",
+      "result": "12-04 (run 47344020989): main 8813a04. Open RA PRs #1604 #1615 #1618 #1619 #1623 #1637 #1639 + new quoted-keyframes draft = 8 (cap). No human comments; all merge clean with main and each other.",
+      "follow_up": "At cap 8: next scheduled runs maintenance-only. push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
     },
     {
       "area": "ci",
@@ -226,12 +226,17 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-03. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-04. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
     },
     {
       "task": 4,
       "item": "ci-duplicate-runs",
       "note": "Issue #1638 filed 12-02 (CI runs twice per same-repo PR). If maintainer agrees, they apply the on: block; do not open a workflow-file PR unless asked."
+    },
+    {
+      "task": 5,
+      "item": "cli-preserve-paths-dotdot",
+      "note": "Unverified idea 12-04: bin.ts --preserve-paths joins output + file path, so --css ../x.css writes outside the output folder (dir/../x.css). Reproduce before any PR; may need maintainer decision."
     }
   ]
 }
