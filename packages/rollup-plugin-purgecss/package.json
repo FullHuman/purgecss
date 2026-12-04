@@ -39,7 +39,7 @@
   },
   "homepage": "https://purgecss.com",
   "dependencies": {
-    "@rollup/pluginutils": "^5.4.0",
+    "@rollup/pluginutils": "^5.5.1",
     "purgecss": "workspace:^"
   },
   "devDependencies": {

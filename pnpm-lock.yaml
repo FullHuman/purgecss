@@ -427,8 +427,8 @@ importers:
   packages/rollup-plugin-purgecss:
     dependencies:
       '@rollup/pluginutils':
-        specifier: ^5.4.0
-        version: 5.4.0(rollup@4.66.0)
+        specifier: ^5.5.1
+        version: 5.5.1(rollup@4.66.0)
       purgecss:
         specifier: workspace:^
         version: link:../purgecss
@@ -1497,8 +1497,8 @@ packages:
       tslib:
         optional: true
 
-  '@rollup/pluginutils@5.4.0':
-    resolution: {integrity: sha512-MfPp06CjRLfXQ3wY0R8vJDYBy/MvVcc9OulEfR0B8Iv9ko+GCNaRZ+EpJYFl27LhKsZK0o420sYCRHCjfCgeUg==}
+  '@rollup/pluginutils@5.5.1':
+    resolution: {integrity: sha512-P9ZvnfouRu4MSC+ilERaw6FmZs8zqKhpHxEs4aGDGWQAMzQGXnhvCSvoNwokfNvdt7t3Y5Y4p6gStQgezeIqug==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
       rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
@@ -6584,20 +6584,20 @@ snapshots:
 
   '@rollup/plugin-json@6.1.0(rollup@4.66.0)':
     dependencies:
-      '@rollup/pluginutils': 5.4.0(rollup@4.66.0)
+      '@rollup/pluginutils': 5.5.1(rollup@4.66.0)
     optionalDependencies:
       rollup: 4.66.0
 
   '@rollup/plugin-typescript@12.3.0(rollup@4.66.0)(tslib@2.8.1)(typescript@6.0.3)':
     dependencies:
-      '@rollup/pluginutils': 5.4.0(rollup@4.66.0)
+      '@rollup/pluginutils': 5.5.1(rollup@4.66.0)
       resolve: 1.22.12
       typescript: 6.0.3
     optionalDependencies:
       rollup: 4.66.0
       tslib: 2.8.1
 
-  '@rollup/pluginutils@5.4.0(rollup@4.66.0)':
+  '@rollup/pluginutils@5.5.1(rollup@4.66.0)':
     dependencies:
       '@types/estree': 1.0.9
       estree-walker: 2.0.2
