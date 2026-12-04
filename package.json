@@ -32,7 +32,7 @@
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
-    "vue": "^3.5.44",
+    "vue": "^3.5.46",
     "vuepress": "2.0.0-rc.31"
   },
   "scripts": {
