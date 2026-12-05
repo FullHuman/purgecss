@@ -634,6 +634,16 @@ function normalizeFontFamily(fontFamily: string): string {
 }
 
 /**
+ * Get a keyframes name without its quotes. A keyframes name can be written as
+ * a string, `@keyframes "spin"` and `@keyframes spin` define the same keyframes
+ *
+ * @param name - params of a keyframes at-rule, or a word of an animation value
+ */
+function unquoteKeyframesName(name: string): string {
+  return /^(["']).*\1$/.test(name) ? name.slice(1, -1) : name;
+}
+
+/**
  * Returns true if the attribute is found in the extractor selectors
  *
  * @param attributeNode - node of type `attribute`
@@ -1584,9 +1594,18 @@ class PurgeCSS {
    * Remove unused keyframes
    */
   public removeUnusedKeyframes(): void {
+    // the names are compared without their quotes: `@keyframes "spin"` is
+    // used by `animation: spin`, and `@keyframes spin` by
+    // `animation-name: "spin"`
+    const usedAnimations = new Set(
+      [...this.usedAnimations].map(unquoteKeyframesName),
+    );
     for (const node of this.atRules.keyframes) {
+      const name = unquoteKeyframesName(node.params);
+      // the safelist is also matched with the quotes, as written in the css
       if (
-        !this.usedAnimations.has(node.params) &&
+        !usedAnimations.has(name) &&
+        !this.isKeyframesSafelisted(name) &&
         !this.isKeyframesSafelisted(node.params)
       ) {
         const parent = node.parent;
