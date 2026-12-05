@@ -108,7 +108,7 @@ export class VariablesStructure {
       if (usedNodes) {
         for (const usedNode of usedNodes) {
           const usedVariablesMatchesInDeclaration =
-            usedNode.value.value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/g);
+            usedNode.value.value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/gi);
 
           for (const usage of usedVariablesMatchesInDeclaration) {
             if (!this.usedVariables.has(usage[1])) {

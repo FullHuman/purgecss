@@ -137,3 +137,37 @@ describe("font faces sharing a name, used by the font shorthand of another file"
     expect(purgedCSS.includes("other-700.woff2")).toBe(false);
   });
 });
+
+describe("keep @font-face used by font properties written in another case", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<p class="lead title"></p>', extension: "html" }],
+      css: [
+        {
+          raw: `
+            @font-face { font-family: "Body Text"; src: url(body.woff2); }
+            @font-face { font-family: "Brand"; src: url(brand.woff2); }
+            @font-face { font-family: "Other"; src: url(other.woff2); }
+            .lead { FONT-FAMILY: "Body Text", serif; }
+            .title { Font: 700 2rem/1.2 Brand, sans-serif; }
+          `,
+        },
+      ],
+      fontFace: true,
+    });
+    purgedCSS = resultPurge[0].css;
+  });
+
+  it("keeps the font face used by FONT-FAMILY", () => {
+    expect(purgedCSS.includes("body.woff2")).toBe(true);
+  });
+
+  it("keeps the font face used by the Font shorthand", () => {
+    expect(purgedCSS.includes("brand.woff2")).toBe(true);
+  });
+
+  it("removes the unused font face", () => {
+    expect(purgedCSS.includes("other.woff2")).toBe(false);
+  });
+});

@@ -204,3 +204,48 @@ describe("keep keyframes used by prefixed animation properties", () => {
     expect(purgedCSS.includes("@-webkit-keyframes unused")).toBe(false);
   });
 });
+
+describe("keep keyframes used by animation properties written in another case", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: '<div class="spinner pulse fade"></div>',
+          extension: "html",
+        },
+      ],
+      css: [
+        {
+          raw: `
+            @keyframes spin { to { transform: rotate(360deg); } }
+            @keyframes pulse { to { opacity: 0.5; } }
+            @-webkit-keyframes fade { to { opacity: 0; } }
+            @keyframes unused { to { opacity: 0; } }
+            .spinner { ANIMATION: spin 1s linear infinite; }
+            .pulse { Animation-Name: pulse; }
+            .fade { -WEBKIT-ANIMATION: fade 1s; }
+          `,
+        },
+      ],
+      keyframes: true,
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps `@keyframes spin` used by ANIMATION", () => {
+    expect(purgedCSS.includes("@keyframes spin")).toBe(true);
+  });
+
+  it("keeps `@keyframes pulse` used by Animation-Name", () => {
+    expect(purgedCSS.includes("@keyframes pulse")).toBe(true);
+  });
+
+  it("keeps `@-webkit-keyframes fade` used by -WEBKIT-ANIMATION", () => {
+    expect(purgedCSS.includes("@-webkit-keyframes fade")).toBe(true);
+  });
+
+  it("removes `@keyframes unused`", () => {
+    expect(purgedCSS.includes("@keyframes unused")).toBe(false);
+  });
+});
