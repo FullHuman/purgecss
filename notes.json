@@ -109,8 +109,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-04",
-      "result": "12-04: maintainer merged #1625 #1626 #1636 on 12-04. Open: #1627-#1635 + #1640 #1641 (12-04), all pass CI 22/24/26. Not bundled: maintainer merges them individually.",
+      "checked_at": "2026-12-05",
+      "result": "12-05: all Dependabot PRs (#1627-#1635 #1640 #1641) merged by maintainer 12-04. None open.",
       "follow_up": "No bundling while maintainer merges. glob override GHSA-3g3m-2fjr-6pw4 suggest-only (pnpm-workspace.yaml)."
     },
     {
@@ -121,15 +121,15 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-04",
-      "result": "12-04 (run 47344020989): main 8813a04. Open RA PRs #1604 #1615 #1618 #1619 #1623 #1637 #1639 + new quoted-keyframes draft = 8 (cap). No human comments; all merge clean with main and each other.",
-      "follow_up": "At cap 8: next scheduled runs maintenance-only. push_to_pull_request_branch: repo + exact head ref (-<hash> suffix). Never merge main into PR branches."
+      "checked_at": "2026-12-05",
+      "result": "12-05 (run 47497850267): main e8c5dd0. 8 open RA PRs (#1604 #1615 #1618 #1619 #1623 #1637 #1639 #1642) merge clean with main + each other; combined tree build OK, 826/826 tests, lint 0 errors. No human comments. #1642 has agentic-threat-detected (detector crash, not finding); labelled bug.",
+      "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-02",
-      "result": "12-02: filed issue: build-and-test on:[push,pull_request] runs matrix twice per same-repo PR; proposed push:[main]+pull_request+workflow_dispatch. Workflow files: issue not PR (token may lack workflows perm).",
-      "follow_up": "Issue #1638 filed 12-02. Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm; keep env+PATH for pnpm AND git commit (husky hook runs pnpm). Run jest from package dir."
+      "checked_at": "2026-12-05",
+      "result": "12-05: maintainer merged #1644 (push:[main]+pull_request+workflow_dispatch), #1638 closed.",
+      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm; keep env+PATH for pnpm AND git commit (husky hook runs pnpm). Run jest from package dir. Lint without --fix: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
     },
     {
       "area": "qa",
@@ -226,17 +226,12 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-04. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
-    },
-    {
-      "task": 4,
-      "item": "ci-duplicate-runs",
-      "note": "Issue #1638 filed 12-02 (CI runs twice per same-repo PR). If maintainer agrees, they apply the on: block; do not open a workflow-file PR unless asked."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-05. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
     },
     {
       "task": 5,
       "item": "cli-preserve-paths-dotdot",
-      "note": "Unverified idea 12-04: bin.ts --preserve-paths joins output + file path, so --css ../x.css writes outside the output folder (dir/../x.css). Reproduce before any PR; may need maintainer decision."
+      "note": "REPRODUCED 12-05: bin.ts --preserve-paths: --css ../shared/x.css --output out writes proj/shared/x.css (outside out/). Fix candidate for when PR cap allows; layout choice (strip ../ vs path.relative to cwd/common base) may need maintainer input. Listed in monthly Future Work."
     }
   ]
 }
