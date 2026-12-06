@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-05",
-      "result": "12-05 (run 47497850267): main e8c5dd0. 8 open RA PRs (#1604 #1615 #1618 #1619 #1623 #1637 #1639 #1642) merge clean with main + each other; combined tree build OK, 826/826 tests, lint 0 errors. No human comments. #1642 has agentic-threat-detected (detector crash, not finding); labelled bug.",
+      "checked_at": "2026-12-06",
+      "result": "12-06 (run 47625357258): main still e8c5dd0; 8 RA PRs (#1604 #1615 #1618 #1619 #1623 #1637 #1639 #1642) unchanged since 12-05 combined-tree verification (build OK, 826/826 tests, lint 0 errors). No human comments. 12-05 20:45 and 12-06 runs: noop.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
@@ -226,12 +226,12 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-05. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-06. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624)."
     },
     {
       "task": 5,
       "item": "cli-preserve-paths-dotdot",
-      "note": "REPRODUCED 12-05: bin.ts --preserve-paths: --css ../shared/x.css --output out writes proj/shared/x.css (outside out/). Fix candidate for when PR cap allows; layout choice (strip ../ vs path.relative to cwd/common base) may need maintainer input. Listed in monthly Future Work."
+      "note": "REPRODUCED 12-05: bin.ts:171 joins output and file by string concat: absolute --css stays in out/, but ../ segments escape (--css ../shared/x.css --output out writes proj/shared/x.css). Fix when cap allows: drop leading ../ or path.relative to cwd; layout may need maintainer."
     }
   ]
 }
