@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-08",
-      "result": "12-08 (run 48189057900): main e8c5dd0 unchanged since 12-04; 8 RA PR heads unchanged, merge-tree clean; 12-05 combined check holds (826 tests). No human activity since 12-05. Runs 12-05 PM to 12-08: noop. #1642 bug label not re-applied (12-05 add_labels did not stick).",
+      "checked_at": "2026-12-09",
+      "result": "12-09 (run 48295257126): main e8c5dd0 unchanged since 12-04; 8 RA PR heads unchanged, merge-tree clean; 12-05 combined check holds (826 tests). No human activity on PRs/issues since 12-05. Runs 12-05 PM to 12-09: noop. #1642 bug label not re-applied (12-05 add_labels did not stick).",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-08. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624). #1643 = detector infra failures, not ours."
+      "note": "All open issues addressed or deferred; no new human activity as of 2026-12-09. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 fixed on main -> close suggested in 2026-12 monthly (#1624). #1643 = detector infra failures, not ours."
     },
     {
       "task": 5,
