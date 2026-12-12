@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-11",
-      "result": "12-11 (run 48725107222): main e8c5dd0 and 8 RA PR heads unchanged since 12-04; 12-05 combined check holds (826 tests). No human activity since 12-05 (only #1643 detector comments). Runs 12-05 PM to 12-11: noop. #1642 bug label: tried twice, never retry.",
+      "checked_at": "2026-12-12",
+      "result": "12-12 (run 48939145038): main e8c5dd0 and 8 RA PR heads unchanged since 12-04; 12-05 combined check holds (826 tests). No human activity since 12-05 (only #1643 detector comments). Runs 12-05 PM to 12-12: noop. #1642 bug label: tried twice, never retry.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-11. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 needs package.json exports or breaking export= -> maintainer."
+      "note": "All open issues addressed/deferred; no human activity as of 12-12. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 needs package.json exports or breaking export= -> maintainer."
     },
     {
       "task": 5,
