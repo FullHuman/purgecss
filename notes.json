@@ -109,8 +109,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-05",
-      "result": "12-05: all Dependabot PRs (#1627-#1635 #1640 #1641) merged by maintainer 12-04. None open.",
+      "checked_at": "2026-12-17",
+      "result": "12-17: Dependabot #1645 (vite 8.3.7 + lockfile, CI green); #1646 same bump (security update, rollup pkg dir) without lockfile -> frozen-lockfile CI fail. No overlap with RA PRs. Suggested merge #1645 + close #1646 in monthly issue; no PR comment.",
       "follow_up": "No bundling while maintainer merges. glob override GHSA-3g3m-2fjr-6pw4 suggest-only (pnpm-workspace.yaml)."
     },
     {
@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-16",
-      "result": "12-16: main e8c5dd0 + 8 RA PR heads unchanged since 12-04 (12-15 merge-tree clean; 12-05 combined check, 826 tests, holds). No human activity since 12-05 (#1643 detector only). Runs 12-05 PM to 12-16: noop. #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
+      "checked_at": "2026-12-17",
+      "result": "12-17: main e8c5dd0 + 8 RA PR heads unchanged since 12-04; no human activity since 12-05 (#1643 detector only). Local main+#1645+#1639: rollup 46/46 pass with vite 8.3.7. Runs 12-05 PM to 12-16: noop. #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
