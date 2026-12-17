@@ -7,7 +7,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@microsoft/api-documenter": "^7.30.21",
-    "@microsoft/api-extractor": "^7.59.3",
+    "@microsoft/api-extractor": "^7.61.0",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-typescript": "^12.3.0",
     "@types/jest": "^30.0.0",
