@@ -51,7 +51,7 @@
     "css-loader": "^7.1.5",
     "fast-glob": "^3.3.3",
     "mini-css-extract-plugin": "^2.10.2",
-    "webpack": "^5.112.2"
+    "webpack": "^5.113.0"
   },
   "peerDependencies": {
     "@rspack/core": "^1.0.0 || ^2.0.0",
