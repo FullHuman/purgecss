@@ -55,9 +55,9 @@
     },
     {
       "number": 1263,
-      "state": "commented",
-      "updated_at": "2026-11-07",
-      "note": "Still present in published 9.0.0 (module.exports=fn, d.ts export default). Posted portable cast PluginCreator<UserDefinedOptions> earlier. Fix = maintainer."
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-17",
+      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts as #1588 deferred. Verified: 786 tests, lint 0 err, ESM+CJS e2e OK, merges clean with RA PRs. Labelled bug. No PR comment."
     },
     {
       "number": 1593,
@@ -122,7 +122,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-17",
-      "result": "12-17: main e8c5dd0 + 8 RA PR heads unchanged since 12-04; no human activity since 12-05 (#1643 detector only). Local main+#1645+#1639: rollup 46/46 pass with vite 8.3.7. Runs 12-05 PM to 12-16: noop. #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
+      "result": "12-17 PM: main e8c5dd0 + 8 RA PR heads unchanged since 12-04; no human activity. New community PR #1647 (labelled bug, verified locally). #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-15. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 needs package.json exports or breaking export= -> maintainer."
+      "note": "All open issues addressed/deferred; no human activity as of 12-17. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 -> community PR #1647 (review suggested in #1624)."
     },
     {
       "task": 5,
