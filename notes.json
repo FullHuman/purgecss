@@ -99,7 +99,7 @@
       "area": "tests",
       "checked_at": "2026-12-03",
       "result": "12-03: all pkgs coverage checked. Draft PR branch repo-assist/test-rollup-vite-base-asset-urls: Vite base /app + ./ with custom outDir (real Vite build tests; child process hides coverage). postcss content-cache delegations, gulp defensive branches, jsx/pug branch gaps: low value, no PR.",
-      "follow_up": "Rollup lines 148-162/240-260/683/711 run in child process (not counted). Revisit only after new code lands."
+      "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
     },
     {
       "area": "code",
@@ -110,8 +110,8 @@
     {
       "area": "dependencies",
       "checked_at": "2026-12-17",
-      "result": "12-17: Dependabot #1645 (vite 8.3.7 + lockfile, CI green); #1646 same bump (security update, rollup pkg dir) without lockfile -> frozen-lockfile CI fail. No overlap with RA PRs. Suggested merge #1645 + close #1646 in monthly issue; no PR comment.",
-      "follow_up": "No bundling while maintainer merges. glob override GHSA-3g3m-2fjr-6pw4 suggest-only (pnpm-workspace.yaml)."
+      "result": "12-17 late: #1648 changed dependabot.yml -> 10 new PRs #1649-#1658. 9 pass CI. #1655 (api-extractor) failed only Node 22.x: 30s timeout in webpack content.test.ts \"watch mode with a missing content file\" (24/26 passed). #1658 vite 8.4.3 supersedes #1645/#1646.",
+      "follow_up": "Suggested merge 9 + re-run #1655 in monthly; no PR comments. Local: #1639+rollup 4.71+pluginutils 5.6.1+vite 8.4.3 -> 46 rollup tests pass. glob override GHSA-3g3m-2fjr-6pw4 suggest-only."
     },
     {
       "area": "release",
@@ -122,7 +122,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-17",
-      "result": "12-17 PM: main e8c5dd0 + 8 RA PR heads unchanged since 12-04; no human activity. New community PR #1647 (labelled bug, verified locally). #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
+      "result": "12-17 late: main fc960bd (#1648, .github only). All 8 RA PRs merge cleanly; merged together: build OK, 826 tests pass, lint 0 err (10 warnings as main). No human activity. #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
