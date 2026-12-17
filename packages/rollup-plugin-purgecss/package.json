@@ -4,6 +4,20 @@
   "description": "Rollup plugin for purgecss",
   "main": "lib/rollup-plugin-purgecss.js",
   "module": "./lib/rollup-plugin-purgecss.esm.js",
+  "types": "lib/rollup-plugin-purgecss.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/rollup-plugin-purgecss.d.mts",
+        "default": "./lib/rollup-plugin-purgecss.esm.js"
+      },
+      "require": {
+        "types": "./lib/rollup-plugin-purgecss.d.cts",
+        "default": "./lib/rollup-plugin-purgecss.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "jsnext:main": "./lib/rollup-plugin-purgecss.esm.js",
   "directories": {
     "lib": "lib",
