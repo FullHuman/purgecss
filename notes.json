@@ -56,8 +56,8 @@
     {
       "number": 1263,
       "state": "awaiting_approval",
-      "updated_at": "2026-12-17",
-      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts as #1588 deferred. Verified: 786 tests, lint 0 err, ESM+CJS e2e OK, merges clean with RA PRs. Labelled bug. No PR comment."
+      "updated_at": "2026-12-18",
+      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts as #1588 deferred. Verified: 786 tests, lint 0 err, ESM+CJS e2e OK, merges clean with RA PRs. bug label on #1647 re-applied 12-18 (12-17 attempt cancelled by WTD3). No PR comment."
     },
     {
       "number": 1593,
@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-17",
-      "result": "12-17 late: main fc960bd (#1648, .github only). All 8 RA PRs merge cleanly; merged together: build OK, 826 tests pass, lint 0 err (10 warnings as main). No human activity. #1642 bug label: tried twice, never retry. #1639 test-only: no label.",
+      "checked_at": "2026-12-18",
+      "result": "12-18: main fc960bd, 8 RA branches unchanged, merge clean (merged build + 826 tests OK 12-17). No human activity. #1642/#1647 bug labels were cancelled by WTD3 (detector failing), not removed; re-applied 12-18. If dropped again, read safe_outputs log first.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
