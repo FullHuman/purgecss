@@ -1025,6 +1025,7 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
       | "rolldownOptionsCopy"
       | "post" = "plugins",
     viteBuild: object = {},
+    base?: string,
   ): {
     css?: string[];
     cssMaps?: string[];
@@ -1039,7 +1040,7 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
       [
         path.resolve(__dirname, "vite/build.js"),
         root,
-        JSON.stringify({ options, placement, viteBuild }),
+        JSON.stringify({ options, placement, viteBuild, base }),
       ],
       { encoding: "utf-8" },
     );
@@ -1095,6 +1096,41 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(css).not.toContain("__VITE_ASSET__");
     expect(css).toContain(`url(/${image})`);
     expect(css).not.toContain("unused-asset");
+  });
+
+  it("writes the URLs of the assets under the base of Vite to output", () => {
+    const output = path.join(root, "out", "purged.css");
+    const { error, assets = [] } = buildWithVite(
+      root,
+      { content: ["index.html", "src/**/*.js"], output },
+      "plugins",
+      {},
+      "/app",
+    );
+
+    expect(error).toBeUndefined();
+    const image = assets.find((name) => /bg-.*\.png$/.test(name));
+    expect(image).toBeDefined();
+    const css = fs.readFileSync(output).toString();
+    expect(css).toContain(`url(/app/${image})`);
+  });
+
+  it("writes the URLs of the assets relative to output with a relative base", () => {
+    const output = path.join(root, "out", "purged.css");
+    const { error, assets = [] } = buildWithVite(
+      root,
+      { content: ["index.html", "src/**/*.js"], output },
+      "plugins",
+      { outDir: "build/web" },
+      "./",
+    );
+
+    expect(error).toBeUndefined();
+    const image = assets.find((name) => /bg-.*\.png$/.test(name));
+    expect(image).toBeDefined();
+    // from the directory of output, out/, to the one Vite builds, build/web/
+    const css = fs.readFileSync(output).toString();
+    expect(css).toContain(`url(../build/web/${image})`);
   });
 
   it("purges the global and ?inline css and leaves css modules untouched", () => {
