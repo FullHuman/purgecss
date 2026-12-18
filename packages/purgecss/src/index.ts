@@ -7,7 +7,7 @@
  */
 
 import * as fs from "fs";
-import * as glob from "fast-glob";
+import fastGlob from "fast-glob";
 import * as path from "path";
 import * as postcss from "postcss";
 import selectorParser from "postcss-selector-parser";
@@ -1012,7 +1012,7 @@ class PurgeCSS {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         filesNames.push(
-          ...glob.sync(globFile, {
+          ...fastGlob.sync(globFile, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs.map((glob) =>
               glob.replace(/^\.\//, ""),
@@ -1286,7 +1286,7 @@ class PurgeCSS {
     for (const option of cssOptions) {
       if (typeof option === "string") {
         processedOptions.push(
-          ...glob.sync(option, {
+          ...fastGlob.sync(option, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs,
           }),
