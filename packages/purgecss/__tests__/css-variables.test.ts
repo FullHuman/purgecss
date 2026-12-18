@@ -106,3 +106,45 @@ describe("VariablesStructure", () => {
     expect(b.nodes).toEqual([]);
   });
 });
+
+describe("keep CSS variables used by var() written in another case", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="a"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `
+            :root {
+              --brand: red;
+              --accent: VAR(--base);
+              --base: blue;
+              --Brand: green;
+              --unused: black;
+            }
+            .a { color: VAR(--brand); background: Var(--accent, white); }
+          `,
+        },
+      ],
+      variables: true,
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps the variables used by VAR() and Var()", () => {
+    expect(purgedCSS).toContain("--brand: red");
+    expect(purgedCSS).toContain("--accent: VAR(--base)");
+  });
+
+  it("keeps the variable used by another variable with VAR()", () => {
+    expect(purgedCSS).toContain("--base: blue");
+  });
+
+  it("removes the variable whose name only differs by its case", () => {
+    expect(purgedCSS).not.toContain("--Brand");
+  });
+
+  it("removes the unused variable", () => {
+    expect(purgedCSS).not.toContain("--unused");
+  });
+});
