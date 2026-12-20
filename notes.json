@@ -8,8 +8,8 @@
     {
       "number": 913,
       "state": "awaiting_approval",
-      "updated_at": "2026-10-24",
-      "note": "Greedy safelist tests attribute NAME not value. Posted root cause + verified workaround greedy [/^class$/]. Fix needs maintainer decision aligned with blocklist design in #1495."
+      "updated_at": "2026-12-20",
+      "note": "Community PR #1659 (12-20, fork, CI green 22/24/26): greedy also tested against attribute values. Verified: 353 purgecss tests, eslint/prettier OK, #913 example keeps all 5 rules, merges clean with 8 RA PRs. Labelled bug 12-20. No PR comment."
     },
     {
       "number": 1339,
@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-19",
-      "result": "12-19 (2nd run 17:14 UTC): main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean (merge-tree). No human activity on issues/PRs since 12-18 05:50, no checkbox changes in #1624, #1647 still bf9cfc0, #1655 Build/Test still run_attempt 1. Both 12-19 runs noop.",
+      "checked_at": "2026-12-20",
+      "result": "12-20 05:3x UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean (merge-tree vs main+#1659). No checkbox changes in #1624. #1655 Node 22 still not re-run. New: community PR #1659.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
@@ -214,9 +214,9 @@
   ],
   "priorities": [
     {
-      "task": 3,
+      "task": 2,
       "item": "issue-913",
-      "note": "If maintainer picks a direction (attribute value vs full selector), implement greedy/standard safelist matching for attribute values."
+      "note": "#1659 covers greedy only; standard/deep still see the attribute name. Follow up only if maintainer asks; #1495 (blocklist) still uses full selector form."
     },
     {
       "task": 6,
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-17. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 -> community PR #1647 (review suggested in #1624)."
+      "note": "All open issues addressed/deferred; no human activity as of 12-20. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 -> #1647, #913 -> #1659 (both community, review suggested in #1624)."
     },
     {
       "task": 5,
