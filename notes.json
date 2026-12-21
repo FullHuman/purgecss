@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-20",
-      "result": "12-20 17:3x UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean. No new human comments on issues/PRs since 05:33 run; #1659/#1647 heads unchanged; #1655 Node 22 not re-run; no #1624 checkbox changes. Noop.",
+      "checked_at": "2026-12-21",
+      "result": "12-21 06:0x UTC: main fc960bd, 8 RA PR heads unchanged since 12-04 (merge clean). No issue/PR updates since 12-20 06:00; #1659/#1647 heads unchanged; #1655 Node 22 still run_attempt 1; no #1624 checkbox changes; #1642 threat label already explained in #1624. Noop.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
