@@ -109,9 +109,9 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-17",
-      "result": "12-17 late: #1648 changed dependabot.yml -> 10 new PRs #1649-#1658. 9 pass CI. #1655 (api-extractor) failed only Node 22.x: 30s timeout in webpack content.test.ts \"watch mode with a missing content file\" (24/26 passed). #1658 vite 8.4.3 supersedes #1645/#1646.",
-      "follow_up": "Suggested merge 9 + re-run #1655 in monthly; no PR comments. Local: #1639+rollup 4.71+pluginutils 5.6.1+vite 8.4.3 -> 46 rollup tests pass. glob override GHSA-3g3m-2fjr-6pw4 suggest-only."
+      "checked_at": "2026-12-23",
+      "result": "12-23: #1660 postcss-selector-parser 7.1.8 (purgecss runtime dep) CI green. vs 7.1.7: vendored cssesc + 3 quadratic parse fixes, same output. main+#1660+8 RA PRs: build OK, 826 tests pass. 12-17: #1649-#1658, 9 green; #1655 Node 22 webpack watch timeout; #1658 supersedes #1645/#1646.",
+      "follow_up": "Monthly suggests merge #1660 + 9 Dependabot + re-run #1655; no PR comments. glob override GHSA-3g3m-2fjr-6pw4 suggest-only."
     },
     {
       "area": "release",
@@ -122,14 +122,14 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-23",
-      "result": "12-23 ~06:25 UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, merge-tree clean vs main. No issue/PR updates since 12-20 05:36; #1659/#1647 unchanged; #1655 Node 22 still run_attempt 1; no #1624 checkbox changes; #170 only unlabelled (by design). Noop.",
+      "result": "12-23 19:19 UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean (also with #1660). No issue/PR human activity since 12-20; #1659/#1647 unchanged; no #1624 checkbox changes. #1642 agentic-threat-detected label already explained in #1624.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
       "area": "ci",
       "checked_at": "2026-12-05",
       "result": "12-05: maintainer merged #1644 (push:[main]+pull_request+workflow_dispatch), #1638 closed.",
-      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm; keep env+PATH for pnpm AND git commit (husky hook runs pnpm). Run jest from package dir. Lint without --fix: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
+      "follow_up": "Setup: NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm, run from repo dir (else latest pnpm). Keep env+PATH for pnpm and git commit (husky). Jest from package dir. Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
     },
     {
       "area": "qa",
