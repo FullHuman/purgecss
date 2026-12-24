@@ -8,8 +8,8 @@
     {
       "number": 913,
       "state": "awaiting_approval",
-      "updated_at": "2026-12-20",
-      "note": "Community PR #1659 (12-20, fork, CI green 22/24/26): greedy also tested against attribute values. Verified: 353 purgecss tests, eslint/prettier OK, #913 example keeps all 5 rules, merges clean with 8 RA PRs. Labelled bug 12-20. No PR comment."
+      "updated_at": "2026-12-24",
+      "note": "Community PR #1659 (fork, CI green 22/24/26): greedy also tested against attribute values. Verified 12-20: 353 tests, lint OK, #913 example kept, merges clean with RA PRs. 12-24: same with #1660 (parser 7.1.8). Labelled bug. No PR comment."
     },
     {
       "number": 1339,
@@ -121,8 +121,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-23",
-      "result": "12-23 19:19 UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean (also with #1660). No issue/PR human activity since 12-20; #1659/#1647 unchanged; no #1624 checkbox changes. #1642 agentic-threat-detected label already explained in #1624.",
+      "checked_at": "2026-12-24",
+      "result": "12-24 06:40 UTC: main fc960bd, 8 RA PR heads unchanged since 12-04, all merge clean (also with #1660). No issue/PR human activity since 12-20 (search updated:>=12-23: only #1624/#1660); #1659/#1647 unchanged; no #1624 checkbox changes or comments.",
       "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
     },
     {
