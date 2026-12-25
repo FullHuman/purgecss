@@ -868,11 +868,25 @@ function isPostCSSComment(node?: postcss.Node): node is postcss.Comment {
  * @param node - node of postcss AST
  */
 function isKeyframe(node?: postcss.Node): boolean {
-  return (
-    isPostCSSRule(node) &&
-    isPostCSSAtRule(node.parent) &&
-    node.parent.name.endsWith("keyframes")
-  );
+  return isPostCSSRule(node) && isKeyframesAtRule(node.parent);
+}
+
+/**
+ * Check if the css is a CSS module that is not compiled yet: its file is
+ * named `*.module.*`, or one of its rules has a `composes` declaration
+ *
+ * @param root - root of postcss AST
+ */
+function isCSSModule(root: postcss.Node): boolean {
+  if (/\.module\.\w+(?:$|[?#])/.test(root.source?.input.file ?? "")) {
+    return true;
+  }
+  let hasComposes = false;
+  (root as postcss.Root).walkDecls("composes", () => {
+    hasComposes = true;
+    return false;
+  });
+  return hasComposes;
 }
 
 /**
@@ -1641,11 +1655,19 @@ class PurgeCSS {
     // `@property` rules are removed too, e.g. `:root { }`. A keyframe left
     // empty, e.g. `from { }`, is kept: its `@keyframes` would be removed once
     // empty, while its animation may be used. The `keyframes` option removes
-    // the unused animations.
+    // the unused animations. The rules of CSS modules left empty are kept too:
+    // CSS modules export their class names, and other rules can compose them.
     const parents = new Set<postcss.Container | postcss.Document>();
+    const cssModules = new Map<postcss.Node, boolean>();
     for (const { node, parent } of variableNodes) {
       // a removed node no longer has a parent
-      if (!node.parent && parent && !isKeyframe(parent)) parents.add(parent);
+      if (node.parent || !parent || isKeyframe(parent)) continue;
+      if (node.type === "decl") {
+        const root = parent.root();
+        if (!cssModules.has(root)) cssModules.set(root, isCSSModule(root));
+        if (cssModules.get(root)) continue;
+      }
+      parents.add(parent);
     }
     for (const parent of parents) removeEmptyParents(parent);
   }

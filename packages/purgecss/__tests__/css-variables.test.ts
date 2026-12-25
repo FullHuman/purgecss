@@ -165,6 +165,31 @@ describe("rules left empty by removed CSS variables", () => {
     );
   });
 
+  it("keeps the keyframes left empty of an at-rule written in another case", async () => {
+    expect(
+      await purge(
+        "@KEYFRAMES spin { from { --unused: 0; } }\n.used { animation: spin 1s; }",
+      ),
+    ).toBe("@KEYFRAMES spin { from { } }\n.used { animation: spin 1s; }");
+  });
+
+  it("keeps the rules left empty when a rule composes others", async () => {
+    expect(
+      await purge(
+        ".used { --unused: red; }\n.used { composes: used; color: red; }",
+      ),
+    ).toBe(".used { }\n.used { composes: used; color: red; }");
+  });
+
+  it("keeps the rules left empty of the CSS modules files", async () => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="used"></div>', extension: "html" }],
+      css: [{ raw: ".used { --unused: red; }", name: "card.module.css" }],
+      variables: true,
+    });
+    expect(result.css).toBe(".used { }");
+  });
+
   it("keeps the rules whose variables are kept by an ignore comment", async () => {
     expect(
       await purge(
