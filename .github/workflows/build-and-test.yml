@@ -2,7 +2,11 @@ name: Build / Test
 permissions:
   contents: read
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -31,6 +35,5 @@ jobs:
       uses: coverallsapp/github-action@v2.3.8
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
-        base-path: ./packages/purgecss
       env:
         CI: true
