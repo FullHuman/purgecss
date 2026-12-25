@@ -85,12 +85,38 @@ describe("declarations directly inside an at-rule", () => {
     expect(css).not.toContain("--unused");
   });
 
-  it("removes the variables declared in a nested at-rule when they are unused", async () => {
+  it("removes the unused variables declared in a nested @media", async () => {
     const css = await purge(
-      ".used { @container (width > 1px) { --unused: 1; --used: 2; color: var(--used); } }",
+      ".used { @media (width > 1px) { --unused: 1; --used: 2; color: var(--used); } }",
       { variables: true },
     );
     expect(css).toContain("--used: 2");
     expect(css).not.toContain("--unused");
+  });
+
+  // they can be used in another way than var(), or be protected by a comment
+  it.each([
+    "@theme { --color-brand: red; }",
+    ".used { @container (width > 1px) { --theme: dark; } }",
+    ".used { @layer base { --read-in-js: 1; } }",
+  ])("keeps the variables declared in %s", async (css) => {
+    expect(await purge(css, { variables: true })).toBe(css);
+  });
+
+  it("keeps the variables used by the ones declared in a nested at-rule", async () => {
+    const css =
+      ":root { --base: red; }\n.used { @container (width > 1px) { --theme: var(--base); } }";
+    expect(await purge(css, { variables: true })).toBe(css);
+  });
+
+  it("keeps the variables declared in an at-rule nested in an ignored rule", async () => {
+    expect(
+      await purge(
+        "/* purgecss ignore */\n.unused { @container (width > 1px) { --read-in-js: 1; } color: red; }",
+        { variables: true },
+      ),
+    ).toBe(
+      ".unused { @container (width > 1px) { --read-in-js: 1; } color: red; }",
+    );
   });
 });

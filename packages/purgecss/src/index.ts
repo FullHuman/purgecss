@@ -1101,14 +1101,22 @@ class PurgeCSS {
     // collect the variables, animations and font faces used by the
     // declarations directly inside an at-rule, e.g. an at-rule nested in a
     // rule (@media, @container, @starting-style, ...) or @page. The
-    // declarations of @font-face define a font face, they do not use one
+    // declarations of @font-face define a font face, they do not use one.
+    // Only the custom properties declared in @media and @supports can be
+    // removed when they are unused: other at-rules may use them in another way
+    // than `var()`, e.g. @theme of Tailwind CSS
     if (
       (this.options.variables ||
         this.options.keyframes ||
         this.options.fontFace) &&
-      node.name !== "font-face"
+      node.name.toLowerCase() !== "font-face"
     ) {
-      this.collectDeclarationsDataOfNode(node, isIgnored);
+      const canRemoveVariables =
+        node.name === "media" || node.name === "supports";
+      this.collectDeclarationsDataOfNode(
+        node,
+        isIgnored || !canRemoveVariables,
+      );
     }
 
     // exit if it is kept by an ignore annotation
