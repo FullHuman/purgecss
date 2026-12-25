@@ -227,3 +227,64 @@ describe("ignore comments with nested variables", () => {
     ).toBe(".unused { color: red }");
   });
 });
+
+describe("ignore current comment in a nested rule", () => {
+  const COMMENT = "/* purgecss ignore current */ ";
+  const purge = async (
+    css: string,
+  ): Promise<{ css: string; rejected?: string[] }> => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="used"></div>', extension: "html" }],
+      css: [{ raw: css }],
+      variables: true,
+      rejected: true,
+    });
+    return { css: result.css, rejected: result.rejected };
+  };
+
+  it.each([
+    `.used { .kept { ${COMMENT}color: red; } }`,
+    `.around { .kept { ${COMMENT}color: red; } }`,
+    `.around { .between { .kept { ${COMMENT}color: red; } } }`,
+    `.around { @media print { .kept { ${COMMENT}color: red; } } }`,
+    `.around { .kept { ${COMMENT}--kept: 1; } }`,
+    `.around { .kept { ${COMMENT}@media print { --kept: 1; } } }`,
+    `.around { .kept-1 { ${COMMENT}color: red; } .kept-2 { ${COMMENT}color: red; } }`,
+    `@media print { .around { .kept { ${COMMENT}color: red; } } }`,
+    `.around { --kept-1: 1; @media print { --kept-2: 1; .kept { ${COMMENT}color: red; } } }`,
+    `.around { @keyframes spin { to { ${COMMENT}--kept: 1; } } }`,
+  ])("keeps the rule and the ones around it: %s", async (css) => {
+    expect(await purge(css)).toEqual({
+      css: css.replaceAll(COMMENT, ""),
+      rejected: [],
+    });
+  });
+
+  it("applies to the rule around the at-rule it is written in", async () => {
+    expect(
+      (await purge(`.kept { @media print { ${COMMENT}--kept: 1; } }`)).css,
+    ).toBe(".kept { @media print { --kept: 1; } }");
+  });
+
+  it("still removes the other unused nested rules", async () => {
+    expect(
+      await purge(
+        `.around { .unused-1 { color: red; } .kept { ${COMMENT}color: red; .unused-2 { color: red; } } }\n` +
+          ".used { .kept { color: red; } color: red; }",
+      ),
+    ).toEqual({
+      css: ".around { .kept { color: red } }\n.used { color: red; }",
+      rejected: [".unused-1", ".unused-2", ".kept"],
+    });
+  });
+
+  it("still removes the unused variables of the at-rules next to the rule", async () => {
+    expect(
+      (
+        await purge(
+          `.around { @media print { --unused: 1; } .kept { ${COMMENT}--kept: 1; } }`,
+        )
+      ).css,
+    ).toBe(".around { .kept { --kept: 1; } }");
+  });
+});

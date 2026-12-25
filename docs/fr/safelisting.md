@@ -110,6 +110,8 @@ h1 {
 }
 ```
 
+Dans une règle imbriquée, le commentaire ajoute cette règle à la safelist. Les règles qui l'entourent sont aussi conservées.
+
 Vous pouvez utiliser `/* purgecss start ignore */` et `/* purgecss end ignore */` pour ajouter une plage de règles à la safelist.
 
 ```css

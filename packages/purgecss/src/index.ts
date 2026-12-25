@@ -572,28 +572,27 @@ function hasCommentWith(node: postcss.Node, text: string): boolean {
 }
 
 /**
- * Check if the node has a css comment indicating to ignore the current selector rule
+ * Remove the ignore current annotations inside a rule, at any depth, and get
+ * the rules they are written in: for each annotation, the closest rule around
+ * it, which is the rule itself or one nested in it
  *
  * @param rule - rule of postcss AST
  * @param removals - removals recorded during the walk
  */
-function hasIgnoreAnnotation(
+function takeIgnoreCurrentAnnotations(
   rule: postcss.Rule,
   removals: DeferredRemovals,
-): boolean {
-  let found = false;
+): postcss.Rule[] {
+  const annotatedRules: postcss.Rule[] = [];
   rule.walkComments((node) => {
-    if (
-      node &&
-      node.type === "comment" &&
-      node.text.includes(IGNORE_ANNOTATION_CURRENT)
-    ) {
-      found = true;
-      // the content of the rule is not walked through yet
-      removals.removeNow(node);
-    }
+    if (!node.text.includes(IGNORE_ANNOTATION_CURRENT)) return;
+    let parent = node.parent as postcss.Node | undefined;
+    while (parent && !isPostCSSRule(parent)) parent = parent.parent;
+    if (parent) annotatedRules.push(parent);
+    // the content of the rule is not walked through yet
+    removals.removeNow(node);
   });
-  return found;
+  return annotatedRules;
 }
 
 /**
@@ -926,6 +925,12 @@ class PurgeCSS {
    * and the ones nested in them: their custom properties are never removed
    */
   private ignoredContainers = new WeakSet<postcss.Node>();
+  /**
+   * Rules with an ignore current annotation, and the rules and at-rules
+   * around them: they are kept too, as the annotated rule would be removed
+   * along with them, with the custom properties directly in them
+   */
+  private keptContainers = new WeakSet<postcss.Node>();
   private atRules: AtRules = {
     fontFace: [],
     keyframes: [],
@@ -1083,6 +1088,33 @@ class PurgeCSS {
   }
 
   /**
+   * Check if a rule is kept by an ignore current annotation, written in it or
+   * in one of its nested rules. The annotations are removed
+   *
+   * @param node - rule of postcss AST
+   */
+  private isKeptByIgnoreCurrent(node: postcss.Rule): boolean {
+    if (!this.hasIgnoreAnnotations) return false;
+
+    const rule = getRawNode(node);
+    for (const annotatedRule of takeIgnoreCurrentAnnotations(
+      node,
+      this.removals,
+    )) {
+      let kept: postcss.Node | undefined = getRawNode(annotatedRule);
+      this.ignoredContainers.add(kept);
+      // the annotation is not there anymore when the nested rules are
+      // evaluated: record all of them, from the annotated one up to this one
+      while (kept && kept !== rule) {
+        this.keptContainers.add(kept);
+        kept = kept.parent && getRawNode(kept.parent);
+      }
+      this.keptContainers.add(rule);
+    }
+    return this.keptContainers.has(rule);
+  }
+
+  /**
    * Get the extractor corresponding to the extension file
    * @param filename - Name of the file
    * @param extractors - Array of extractors definition
@@ -1205,6 +1237,7 @@ class PurgeCSS {
   private evaluateAtRule(node: postcss.AtRule, index: number): void {
     const isIgnored = this.isIgnored(node, index);
     const isInsideIgnored = this.isInsideIgnored(node);
+    const isAroundKeptRule = this.keptContainers.has(getRawNode(node));
 
     // collect the variables, animations and font faces used by the
     // declarations directly inside an at-rule, e.g. an at-rule nested in a
@@ -1223,7 +1256,7 @@ class PurgeCSS {
         node.name === "media" || node.name === "supports";
       this.collectDeclarationsDataOfNode(
         node,
-        isIgnored || isInsideIgnored || !canRemoveVariables,
+        isIgnored || isInsideIgnored || isAroundKeptRule || !canRemoveVariables,
       );
     }
 
@@ -1289,7 +1322,10 @@ class PurgeCSS {
     if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
       if (isPostCSSRule(node)) {
-        this.collectDeclarationsDataOfNode(node, isInsideIgnored);
+        this.collectDeclarationsDataOfNode(
+          node,
+          isInsideIgnored || this.keptContainers.has(getRawNode(node)),
+        );
       }
       return;
     }
@@ -1301,8 +1337,7 @@ class PurgeCSS {
 
     // exit if it has an ignore rule comment inside, still collecting what its
     // declarations use
-    if (this.hasIgnoreAnnotations && hasIgnoreAnnotation(node, this.removals)) {
-      this.ignoredContainers.add(getRawNode(node));
+    if (this.isKeptByIgnoreCurrent(node)) {
       this.collectDeclarationsDataOfNode(node, true);
       return;
     }

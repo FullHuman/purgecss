@@ -110,6 +110,8 @@ h1 {
 }
 ```
 
+In a nested rule, the comment safelists that rule. The rules around it are kept too.
+
 You can use `/* purgecss start ignore */` and `/* purgecss end ignore */` to safelist a range of rules.
 
 ```css
