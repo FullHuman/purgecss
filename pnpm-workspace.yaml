@@ -11,5 +11,11 @@ minimumReleaseAgeExclude:
 # GHSA-g3hv-75wg-m249: minimatch >=7 <11.0.1 is open to denial of service. Every dependent
 # in the dev toolchain (eslint, typescript-eslint, api-extractor, jest) still asks for
 # minimatch 9 or 10, so force the patched release. Remove once they ship minimatch 11.
+# GHSA-qxr8-q827-836c: glob >=13.0.5 <14.0.6 doesn't limit the brace expansion of `ignore`.
+# Jest 30 asks for glob 13. Remove once it ships glob 14.0.6 or later.
+# GHSA-4x64-245j-54h4: css-what <8.1.0 can write unescaped selectors. The css-select of
+# cheerio (VuePress) asks for css-what 6. Remove once cheerio ships css-what 8.1 or later.
 overrides:
   'minimatch@>=7 <11.0.1': ^11.0.1
+  'glob@>=13.0.5 <14.0.6': ^14.0.6
+  'css-what@>=3 <8.1.0': ^8.1.0
