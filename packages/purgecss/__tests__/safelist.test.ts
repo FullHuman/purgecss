@@ -239,3 +239,30 @@ describe("blocklist option", () => {
     findInCSS(expect, ["data-v-test", ".random"], purgedCSS);
   });
 });
+
+describe("safelist option: greedy matches attribute values", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="c-card"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `[class*="c-card--ghost"] { color: red; }
+[class*="unused-value"] { color: blue; }`,
+        },
+      ],
+      safelist: {
+        greedy: [/^c-card/],
+      },
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps attribute selectors whose value matches the greedy pattern", () => {
+    expect(purgedCSS).toContain('[class*="c-card--ghost"]');
+  });
+
+  it("removes attribute selectors whose value does not match", () => {
+    notFindInCSS(expect, ["unused-value"], purgedCSS);
+  });
+});

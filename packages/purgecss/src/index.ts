@@ -1840,7 +1840,12 @@ class PurgeCSS {
     // if there is any greedy safelist pattern, run all the selector parts through them
     // if there is any match, return true
     if (this.options.safelist.greedy.length > 0) {
-      const selectorParts = selector.nodes.map(this.getSelectorValue);
+      // the value of an attribute selector, e.g. `c-card--ghost` in `[class*="c-card--ghost"]`, is part of the selector too
+      const selectorParts = selector.nodes.flatMap((selectorNode) =>
+        selectorNode.type === "attribute" && selectorNode.value
+          ? [this.getSelectorValue(selectorNode), selectorNode.value]
+          : [this.getSelectorValue(selectorNode)],
+      );
       if (
         selectorParts.some(
           (selectorPart) =>
