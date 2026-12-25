@@ -8,8 +8,8 @@
     {
       "number": 913,
       "state": "awaiting_approval",
-      "updated_at": "2026-12-24",
-      "note": "Community PR #1659 (fork, CI green 22/24/26): greedy also tested against attribute values. Verified 12-20: 353 tests, lint OK, #913 example kept, merges clean with RA PRs. 12-24: same with #1660 (parser 7.1.8). Labelled bug. No PR comment."
+      "updated_at": "2026-12-25",
+      "note": "Community PR #1659 (fork, CI green 22/24/26): greedy also tested against attribute values. Labelled bug. 12-25: still merges clean with main d1ef27f (all 8 RA PRs + #1660 merged); main+#1659+#1647: build OK, 855 tests, lint 0 err. No PR comment."
     },
     {
       "number": 1339,
@@ -56,14 +56,14 @@
     {
       "number": 1263,
       "state": "awaiting_approval",
-      "updated_at": "2026-12-18",
-      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts as #1588 deferred. Verified: 786 tests, lint 0 err, ESM+CJS e2e OK, merges clean with RA PRs. bug label on #1647 confirmed applied 12-18. No PR comment."
+      "updated_at": "2026-12-25",
+      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts. bug label applied. 12-25: merges clean with main d1ef27f; main+#1647+#1659: build OK, 855 tests, lint 0 err. No PR comment."
     },
     {
       "number": 1593,
       "state": "resolution_recommended",
-      "updated_at": "2026-12-01",
-      "note": "Fully fixed on main: #1594 (cases 2+3) and #1600 (case 1) merged 11-30. Suggested Close issue in 2026-12 monthly; no comment posted (already said close once both merged)."
+      "updated_at": "2026-12-25",
+      "note": "Fully fixed on main: #1594 (cases 2+3) and #1600 (case 1) merged 11-30. Close suggested in 2026-12 monthly (still open 12-25); no comment posted (already said close once both merged)."
     }
   ],
   "fixes": [
@@ -79,9 +79,9 @@
   "checks": [
     {
       "area": "docs",
-      "checked_at": "2026-11-22",
-      "result": "2026-11-22 PM: CLI docs PR (branch repo-assist/basics-cli-docs-options, EN/FR): 7 options without section documented; -s replaces config safelist entirely; -r/-R dropped with --output. Examples run verbatim.",
-      "follow_up": "All plugin docs + CLI checked. Next Task 7: wordpress/vue-cli plugin docs, or docs/api.md vs exported API."
+      "checked_at": "2026-12-25",
+      "result": "12-25: docs/api.md vs exports OK; WordPress guide+README match package. Vue CLI docs/README never say generated postcss.config.js only purges when NODE_ENV=production (build, not serve): no PR (Vue CLI maintenance mode, no reports).",
+      "follow_up": "All plugin docs, CLI, API, guides checked. Revisit only on new features or user reports."
     },
     {
       "area": "build",
@@ -103,27 +103,27 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-04",
-      "result": "12-04: draft PR branch repo-assist/fix-quoted-keyframes-names: @keyframes \"spin\" vs animation: spin (and reverse, and safelist) compared with quotes -> used keyframes removed. Fix in removeUnusedKeyframes only (no overlap with #1623).",
+      "checked_at": "2026-12-25",
+      "result": "12-25: draft PR branch repo-assist/fix-cli-preserve-paths-parent-folders: --preserve-paths dropped leading ../ and absolute root (path.normalize); --output ../out used to overwrite the source CSS (reproduced). 2 new tests fail on main; 841 tests pass.",
       "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Quoted keyframes names with spaces/commas still unmatched (rare)."
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-23",
-      "result": "12-23: #1660 postcss-selector-parser 7.1.8 (purgecss runtime dep) CI green. vs 7.1.7: vendored cssesc + 3 quadratic parse fixes, same output. main+#1660+8 RA PRs: build OK, 826 tests pass. 12-17: #1649-#1658, 9 green; #1655 Node 22 webpack watch timeout; #1658 supersedes #1645/#1646.",
-      "follow_up": "Monthly suggests merge #1660 + 9 Dependabot + re-run #1655; no PR comments. glob override GHSA-3g3m-2fjr-6pw4 suggest-only."
+      "checked_at": "2026-12-25",
+      "result": "12-25 pnpm audit after #1661: CRITICAL pnpm 12.9.1 (packageManager) GHSA-jg5c-8mvg-5wph fixed 12.10.0; glob 10.5.0 test-exclude GHSA-3g3m (fix glob 14 only); semver 6.3.1/7.x GHSA-rfgr (6.3.2/7.8.6); domutils 3.2.2 x6 + parse5 7.3.0 via cheerio (VuePress).",
+      "follow_up": "All dev/tooling only. package.json (packageManager) + overrides: suggest-only in monthly. Re-run pnpm audit after next maintainer override/bump."
     },
     {
       "area": "release",
-      "checked_at": "2026-12-01",
-      "result": "2026-12-01: main has 22 changeset files since 9.1.0 incl. #1603 minor -> suggest 9.2.0.",
+      "checked_at": "2026-12-25",
+      "result": "12-25: main has 30 changeset files since 9.1.0 (fixed group, purgecss-from-html minor) -> suggest 9.2.0.",
       "follow_up": "Release PR touches package.json (protected) -> suggest only."
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-24",
-      "result": "12-24 19:05 UTC: main fc960bd, 8 RA PR heads unchanged since 12-04 (merge clean verified 12-24 AM, also with #1660). No issue/PR human activity since 12-20; #1624 no checkbox changes/comments; #1655 still attempt 1 failed; #1659/#1647 unchanged. Run was a noop (monthly not updated).",
-      "follow_up": "At cap 8: maintenance-only. Build/Test does not run on RA PRs: verify via local merge of all branches in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches."
+      "checked_at": "2026-12-25",
+      "result": "12-25: maintainer merged all 8 RA PRs + #1660 + Dependabot batch + #1661 (glob 13/css-what overrides). 1 RA PR open: CLI --preserve-paths (created 12-25, number unknown at write time).",
+      "follow_up": "Build/Test does not run on RA PRs: verify via local merge in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches. Fork PR heads: git fetch origin pull/N/head works."
     },
     {
       "area": "ci",
@@ -224,14 +224,14 @@
       "note": "Community PR #1502 conflicts with main; main case fixed by #1501. Remaining value: drop vars used only by removed keyframes (main keeps --spin-angle). Mentioned in monthly issue only."
     },
     {
-      "task": 2,
-      "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-20. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested in #1624. #1643 = detector infra. #1263 -> #1647, #913 -> #1659 (both community, review suggested in #1624)."
+      "task": 6,
+      "item": "pr-cli-preserve-paths",
+      "note": "Draft PR (branch repo-assist/fix-cli-preserve-paths-parent-folders, 12-25): find its number next run; maintain. Merges clean with #1659/#1647."
     },
     {
-      "task": 5,
-      "item": "cli-preserve-paths-dotdot",
-      "note": "REPRODUCED 12-05: bin.ts:171 joins output and file by string concat: absolute --css stays in out/, but ../ segments escape (--css ../shared/x.css --output out writes proj/shared/x.css). Fix when cap allows: drop leading ../ or path.relative to cwd; layout may need maintainer."
+      "task": 2,
+      "item": "untouched-older-issues",
+      "note": "All open issues addressed/deferred; no human activity as of 12-25. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested. #1643 = detector infra. #1263 -> #1647, #913 -> #1659."
     }
   ]
 }
