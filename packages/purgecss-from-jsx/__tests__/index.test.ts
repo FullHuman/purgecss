@@ -1,3 +1,4 @@
+import { PurgeCSS } from "../../purgecss/src";
 import purgeJsx from "../src/index";
 
 import { TEST_1_CONTENT, TEST_1_TAG, TEST_1_CLASS, TEST_1_ID } from "./data";
@@ -73,10 +74,18 @@ describe("purgeFromJsx", () => {
   it("finds the JSX elements in the value of other attributes", () => {
     expect(
       plugin(`const a = <Button icon={<Icon className="icon-star" />} />;`),
-    ).toEqual(["Button", "icon", "Icon", "class", "icon-star"]);
+    ).toEqual([
+      "Button",
+      "icon",
+      "true",
+      "false",
+      "Icon",
+      "class",
+      "icon-star",
+    ]);
     expect(
       plugin(`const a = <Route render={() => <Page id="page" />} />;`),
-    ).toEqual(["Route", "render", "Page", "id", "page"]);
+    ).toEqual(["Route", "render", "true", "false", "Page", "id", "page"]);
   });
 
   it("finds the names and the values of other attributes", () => {
@@ -96,7 +105,14 @@ describe("purgeFromJsx", () => {
 
   it("finds the attributes without a value", () => {
     const received = plugin(`const a = <input type="checkbox" disabled />;`);
-    expect(received).toEqual(["input", "type", "checkbox", "disabled"]);
+    expect(received).toEqual([
+      "input",
+      "type",
+      "checkbox",
+      "disabled",
+      "",
+      "true",
+    ]);
   });
 
   it("finds every string of an attribute expression", () => {
@@ -106,6 +122,8 @@ describe("purgeFromJsx", () => {
     expect(received).toEqual([
       "div",
       "data-state",
+      "true",
+      "false",
       "open",
       "closed",
       "aria-label",
@@ -115,14 +133,79 @@ describe("purgeFromJsx", () => {
 
   it("finds the names of the attributes in the HTML", () => {
     expect(plugin(`const a = <label htmlFor="email" tabIndex={0} />;`)).toEqual(
-      ["label", "for", "email", "tabIndex", "tabindex"],
+      [
+        "label",
+        "for",
+        "email",
+        "tabIndex",
+        "tabindex",
+        "tab-index",
+        "true",
+        "false",
+        "0",
+      ],
     );
     expect(plugin(`const a = <svg viewBox="0 0 24 24" />;`)).toEqual([
       "svg",
       "viewBox",
       "viewbox",
+      "view-box",
       "0 0 24 24",
     ]);
+    expect(
+      plugin(`const a = <path strokeWidth="2" xlinkHref="#a" />;`),
+    ).toEqual([
+      "path",
+      "strokeWidth",
+      "strokewidth",
+      "stroke-width",
+      "2",
+      "xlink:href",
+      "#a",
+    ]);
+  });
+
+  it("finds the numbers of the attributes other than the class names", () => {
+    expect(plugin(`const a = <li tabIndex={-1} aria-level={2} />;`)).toEqual(
+      expect.arrayContaining(["-1", "2"]),
+    );
+    expect(plugin(`const a = <li className={clsx(-1, 2, "x")} />;`)).toEqual([
+      "li",
+      "class",
+      "x",
+    ]);
+  });
+
+  it("finds the class names of the classList attribute", () => {
+    expect(
+      plugin(`const a = <li classList={{ active: on(), "is-open": 1 }} />;`),
+    ).toEqual(expect.arrayContaining(["active", "is-open"]));
+  });
+
+  it("keeps the attribute selectors of booleans and numbers", async () => {
+    const used = [
+      `.toggle[aria-expanded="true"] {}`,
+      `.toggle[aria-pressed="false"] {}`,
+      `svg[aria-hidden="true"] {}`,
+      `[tabindex="-1"]:focus {}`,
+      `li[aria-level="2"] {}`,
+      `[disabled=""] {}`,
+      `[stroke-width="2"] {}`,
+    ].join("\n");
+    const [{ css }] = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: `const a = <ul tabIndex={-1}>
+            <li aria-level={2}><button className="toggle" aria-expanded={isOpen} aria-pressed={false} disabled /></li>
+            <li><svg aria-hidden><path strokeWidth={2} /></svg></li>
+          </ul>;`,
+          extension: "jsx",
+        },
+      ],
+      css: [{ raw: `${used}\n.unused {}\n[data-unused] {}` }],
+      extractors: [{ extractor: plugin, extensions: ["jsx"] }],
+    });
+    expect(css.trim()).toBe(used);
   });
 
   it("finds the class names of the class attribute", () => {
@@ -164,7 +247,17 @@ describe("purgeFromJsx", () => {
     const received = plugin(
       `const a = <div style={{ color: "red" }} data={{ active: 1 }} className="x" />;`,
     );
-    expect(received).toEqual(["div", "style", "red", "data", "class", "x"]);
+    expect(received).toEqual([
+      "div",
+      "style",
+      "true",
+      "false",
+      "red",
+      "data",
+      "1",
+      "class",
+      "x",
+    ]);
   });
 
   it("returns each selector once", () => {

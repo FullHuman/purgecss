@@ -69,10 +69,18 @@ describe("purgeFromTsx", () => {
   it("finds the JSX elements in the value of other attributes", () => {
     expect(
       plugin(`const a = <Button icon={<Icon className="icon-star" />} />;`),
-    ).toEqual(["Button", "icon", "Icon", "class", "icon-star"]);
+    ).toEqual([
+      "Button",
+      "icon",
+      "true",
+      "false",
+      "Icon",
+      "class",
+      "icon-star",
+    ]);
     expect(
       plugin(`const a = <Route render={() => <Page id="page" />} />;`),
-    ).toEqual(["Route", "render", "Page", "id", "page"]);
+    ).toEqual(["Route", "render", "true", "false", "Page", "id", "page"]);
   });
 
   it("finds the names and the values of other attributes", () => {
@@ -101,7 +109,7 @@ describe("purgeFromTsx", () => {
     ).toEqual(["div", "class", "checked"]);
     expect(
       plugin(`const a = <List<string> className="generic" items={[]} />;`),
-    ).toEqual(["List", "class", "generic", "items"]);
+    ).toEqual(["List", "class", "generic", "items", "true", "false"]);
   });
 
   it("parses the ES modules emitted with the module option", () => {

@@ -106,9 +106,9 @@ This extractor works in two steps:
 The extractor parses TSX and extracts:
 
 1. **Component names** - JSX element names (e.g., `div`, `Header`, `MyComponent`), including elements inside the value of another attribute (e.g., `icon={<Icon />}`)
-2. **className values** - String values from `className` and `class` attributes, split by whitespace
+2. **className values** - String values from `className`, `class` and `classList` attributes, split by whitespace
 3. **id values** - String values from `id` attributes
-4. **Attributes** - The name of every attribute and the string values of the attributes, for attribute selectors such as `[data-state="open"]` or `input[type="checkbox"]`
+4. **Attributes** - The name of every attribute and the string and number values of the attributes, along with `true` and `false` for an expression, for attribute selectors such as `[data-state="open"]`, `input[type="checkbox"]` or `[aria-expanded="true"]`
 
 When an attribute is an expression, its static parts are extracted the same way as by the [JSX extractor](https://github.com/FullHuman/purgecss/tree/main/packages/purgecss-from-jsx#what-it-extracts): for example, `className={active ? "on" : "off"}` gives `on` and `off`, and ``className={`card ${size}`}`` gives `card`. The TypeScript syntax is stripped first, so `className={"card" as string}` gives `card`.
 
@@ -131,7 +131,7 @@ Extracted selectors: `["article", "class", "card", "card-hover", "card card-hove
 
 ## Limitations
 
-- Only extracts static string values from the attributes
+- Only extracts the static strings and numbers of the attributes
 - Values computed at runtime, like `className={styles.container}` or the `size` of ``className={`btn-${size}`}``, are not extracted
 - For dynamic class names, consider using PurgeCSS's [safelist](https://purgecss.com/safelisting.html) option
 
