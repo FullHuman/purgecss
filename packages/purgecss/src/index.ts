@@ -785,6 +785,16 @@ function isPostCSSAtRule(node?: postcss.Node): node is postcss.AtRule {
   return node?.type === "atrule";
 }
 
+/**
+ * Check if the node is a keyframes at-rule, with or without a vendor prefix.
+ * The names of the at-rules are case-insensitive, `@KEYFRAMES` is `@keyframes`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframesAtRule(node?: postcss.Node): node is postcss.AtRule {
+  return isPostCSSAtRule(node) && node.name.toLowerCase().endsWith("keyframes");
+}
+
 function isPostCSSRule(node?: postcss.Node): node is postcss.Rule {
   return node?.type === "rule";
 }
@@ -1127,7 +1137,7 @@ class PurgeCSS {
     }
 
     // keyframes
-    if (this.options.keyframes && node.name.endsWith("keyframes")) {
+    if (this.options.keyframes && isKeyframesAtRule(node)) {
       this.atRules.keyframes.push(node);
       return;
     }
@@ -1164,11 +1174,7 @@ class PurgeCSS {
     }
 
     // collect variables and exit if it is inside a keyframes
-    if (
-      node.parent &&
-      isPostCSSAtRule(node.parent) &&
-      node.parent.name.endsWith("keyframes")
-    ) {
+    if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
       if (isPostCSSRule(node)) this.collectDeclarationsDataOfNode(node);
       return;
