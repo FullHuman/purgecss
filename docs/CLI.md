@@ -118,6 +118,8 @@ With `--preserve-paths`, the files would be written to:
 - `build/src/styles/main.css`
 - `build/src/components/button.css`
 
+The files are always written inside the output folder: the `../` at the start of a path, and the root of an absolute path, are left out. `--css ../shared/theme.css` is written to `build/shared/theme.css`, and `--css /var/www/css/app.css` to `build/var/www/css/app.css`.
+
 ### --safelist
 
 If you wish to prevent PurgeCSS from removing a specific CSS selector, you can add it to the safelist.
