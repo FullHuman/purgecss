@@ -921,6 +921,11 @@ class PurgeCSS {
    * ignore current annotation: the rules are only checked for them if so
    */
   private hasIgnoreAnnotations = true;
+  /**
+   * Rules and at-rules kept by an ignore next or ignore current annotation,
+   * and the ones nested in them: their custom properties are never removed
+   */
+  private ignoredContainers = new WeakSet<postcss.Node>();
   private atRules: AtRules = {
     fontFace: [],
     keyframes: [],
@@ -1051,10 +1056,30 @@ class PurgeCSS {
       isIgnoreAnnotation(annotation, "next")
     ) {
       this.removals.remove(annotation);
+      this.ignoredContainers.add(getRawNode(node));
       return true;
     }
 
     return false;
+  }
+
+  /**
+   * Check if a node is nested, at any depth, in a rule or at-rule kept by an
+   * ignore next or ignore current annotation. The css is walked through from
+   * the parents to their children, so checking the parent is enough
+   *
+   * @param node - rule or at-rule of postcss AST
+   */
+  private isInsideIgnored(node: postcss.ChildNode): boolean {
+    if (
+      !this.hasIgnoreAnnotations ||
+      !node.parent ||
+      !this.ignoredContainers.has(getRawNode(node.parent))
+    ) {
+      return false;
+    }
+    this.ignoredContainers.add(getRawNode(node));
+    return true;
   }
 
   /**
@@ -1179,6 +1204,7 @@ class PurgeCSS {
    */
   private evaluateAtRule(node: postcss.AtRule, index: number): void {
     const isIgnored = this.isIgnored(node, index);
+    const isInsideIgnored = this.isInsideIgnored(node);
 
     // collect the variables, animations and font faces used by the
     // declarations directly inside an at-rule, e.g. an at-rule nested in a
@@ -1197,7 +1223,7 @@ class PurgeCSS {
         node.name === "media" || node.name === "supports";
       this.collectDeclarationsDataOfNode(
         node,
-        isIgnored || !canRemoveVariables,
+        isIgnored || isInsideIgnored || !canRemoveVariables,
       );
     }
 
@@ -1206,9 +1232,11 @@ class PurgeCSS {
       return;
     }
 
-    // @property rules of css variables
+    // @property rules of css variables, kept along with the variables when
+    // they are inside an ignored at-rule
     if (
       this.options.variables &&
+      !isInsideIgnored &&
       node.name === "property" &&
       node.params.trim().startsWith("--")
     ) {
@@ -1253,10 +1281,16 @@ class PurgeCSS {
       return;
     }
 
+    // the selectors of a rule nested in an ignored one are still purged, but
+    // not the variables it declares
+    const isInsideIgnored = this.isInsideIgnored(node);
+
     // collect variables and exit if it is inside a keyframes
     if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
-      if (isPostCSSRule(node)) this.collectDeclarationsDataOfNode(node);
+      if (isPostCSSRule(node)) {
+        this.collectDeclarationsDataOfNode(node, isInsideIgnored);
+      }
       return;
     }
 
@@ -1268,6 +1302,7 @@ class PurgeCSS {
     // exit if it has an ignore rule comment inside, still collecting what its
     // declarations use
     if (this.hasIgnoreAnnotations && hasIgnoreAnnotation(node, this.removals)) {
+      this.ignoredContainers.add(getRawNode(node));
       this.collectDeclarationsDataOfNode(node, true);
       return;
     }
@@ -1333,7 +1368,9 @@ class PurgeCSS {
     }).processSync(node.selector);
 
     // declarations
-    if (node.selector) this.collectDeclarationsDataOfNode(node);
+    if (node.selector) {
+      this.collectDeclarationsDataOfNode(node, isInsideIgnored);
+    }
 
     // rebuild the rule with the removed selectors, before the rule and its
     // emptied parents are detached from the tree
