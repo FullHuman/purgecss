@@ -80,7 +80,7 @@
     {
       "area": "docs",
       "checked_at": "2026-12-25",
-      "result": "12-25: docs/api.md vs exports OK; WordPress guide+README match package. Vue CLI docs/README never say generated postcss.config.js only purges when NODE_ENV=production (build, not serve): no PR (Vue CLI maintenance mode, no reports).",
+      "result": "12-25: docs/fr/safelisting.md matches EN after #1663/#1664; docs/api.md vs exports OK; WordPress guide OK. Vue CLI docs NODE_ENV=production note: no PR (maintenance mode).",
       "follow_up": "All plugin docs, CLI, API, guides checked. Revisit only on new features or user reports."
     },
     {
@@ -97,33 +97,33 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-03",
-      "result": "12-03: all pkgs coverage checked. Draft PR branch repo-assist/test-rollup-vite-base-asset-urls: Vite base /app + ./ with custom outDir (real Vite build tests; child process hides coverage). postcss content-cache delegations, gulp defensive branches, jsx/pug branch gaps: low value, no PR.",
+      "checked_at": "2026-12-25",
+      "result": "12-25: purgecss 434 tests, index.ts 99.45% lines; uncovered 443/699/1335 + bin.ts 92 are defensive. 12-03 all other pkgs checked: remaining gaps low value.",
       "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
     },
     {
       "area": "code",
       "checked_at": "2026-12-25",
-      "result": "12-25: draft PR branch repo-assist/fix-cli-preserve-paths-parent-folders: --preserve-paths dropped leading ../ and absolute root (path.normalize); --output ../out used to overwrite the source CSS (reproduced). 2 new tests fail on main; 841 tests pass.",
-      "follow_up": "Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge with config. Quoted keyframes names with spaces/commas still unmatched (rare)."
+      "result": "12-25 19h: reviewed maintainer #1663/#1664 (nested ignore current/vars): edge cases + postcss plugin OK. Pre-existing (9.1.0): ignore/ignore current comments left in output inside start/end range, in rule kept by ignore next, in keyframes step. Cosmetic; no PR.",
+      "follow_up": "Leftover-annotation fix must not empty-remove safelisted rules (isRemovableComment keeps annotations). Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge."
     },
     {
       "area": "dependencies",
       "checked_at": "2026-12-25",
-      "result": "12-25 pnpm audit after #1661: CRITICAL pnpm 12.9.1 (packageManager) GHSA-jg5c-8mvg-5wph fixed 12.10.0; glob 10.5.0 test-exclude GHSA-3g3m (fix glob 14 only); semver 6.3.1/7.x GHSA-rfgr (6.3.2/7.8.6); domutils 3.2.2 x6 + parse5 7.3.0 via cheerio (VuePress).",
+      "result": "12-25: no Dependabot PRs open (monthly). pnpm outdated: patch/minor only (postcss 8.5.35, selector-parser 7.2.1, commander 15.1, eslint 10.17...). Audit: pnpm 12.9.1 CRITICAL GHSA-jg5c (12.10.0), glob/semver/domutils/parse5 dev-only.",
       "follow_up": "All dev/tooling only. package.json (packageManager) + overrides: suggest-only in monthly. Re-run pnpm audit after next maintainer override/bump."
     },
     {
       "area": "release",
       "checked_at": "2026-12-25",
-      "result": "12-25: main has 30 changeset files since 9.1.0 (fixed group, purgecss-from-html minor) -> suggest 9.2.0.",
+      "result": "12-25: main has 31 changeset files since 9.1.0 (incl #1663/#1664; fixed group, purgecss-from-html minor) -> suggest 9.2.0.",
       "follow_up": "Release PR touches package.json (protected) -> suggest only."
     },
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-25",
-      "result": "12-25: maintainer merged all 8 RA PRs + #1660 + Dependabot batch + #1661 (glob 13/css-what overrides). 1 RA PR open: CLI --preserve-paths (created 12-25, number unknown at write time).",
-      "follow_up": "Build/Test does not run on RA PRs: verify via local merge in a git worktree. push_to_pull_request_branch: repo + exact head ref. Never merge main into PR branches. Fork PR heads: git fetch origin pull/N/head works."
+      "result": "12-25 19h: 1 RA PR open: #1662 (CLI --preserve-paths), merges clean with main 79351fa (after #1663/#1664), no human comments.",
+      "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
       "area": "ci",
@@ -225,13 +225,13 @@
     },
     {
       "task": 6,
-      "item": "pr-cli-preserve-paths",
-      "note": "Draft PR (branch repo-assist/fix-cli-preserve-paths-parent-folders, 12-25): find its number next run; maintain. Merges clean with #1659/#1647."
+      "item": "pr-1662",
+      "note": "Draft PR #1662 (branch repo-assist/fix-cli-preserve-paths-parent-folders-801c96ade86e1e72): maintain; merges clean with main 79351fa and #1659/#1647."
     },
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-25. #170 unlabelled by design. #803 clarification pending (no self follow-up). #1339 = #1495. #1593 close suggested. #1643 = detector infra. #1263 -> #1647, #913 -> #1659."
+      "note": "All open issues addressed/deferred; no human activity as of 12-25 19h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
     }
   ]
 }
