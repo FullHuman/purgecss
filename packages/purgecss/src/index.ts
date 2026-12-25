@@ -863,6 +863,33 @@ function isPostCSSComment(node?: postcss.Node): node is postcss.Comment {
 }
 
 /**
+ * Check if the node is a keyframe of a `@keyframes` rule, e.g. `from { }`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframe(node?: postcss.Node): boolean {
+  return isPostCSSRule(node) && isKeyframesAtRule(node.parent);
+}
+
+/**
+ * Check if the css is a CSS module that is not compiled yet: its file is
+ * named `*.module.*`, or one of its rules has a `composes` declaration
+ *
+ * @param root - root of postcss AST
+ */
+function isCSSModule(root: postcss.Node): boolean {
+  if (/\.module\.\w+(?:$|[?#])/.test(root.source?.input.file ?? "")) {
+    return true;
+  }
+  let hasComposes = false;
+  (root as postcss.Root).walkDecls("composes", () => {
+    hasComposes = true;
+    return false;
+  });
+  return hasComposes;
+}
+
+/**
  * A css file walked through, before it is turned back into css
  */
 interface PurgedRoot {
@@ -1618,12 +1645,31 @@ class PurgeCSS {
    * Remove unused CSS variables
    */
   public removeUnusedCSSVariables(): void {
-    // the at-rules left empty by the removed `@property` rules are removed too
-    const propertyParents = [...this.variablesStructure.properties.values()]
-      .flat()
-      .map((atRule) => atRule.parent);
+    const { nodes, properties } = this.variablesStructure;
+    const variableNodes = [
+      ...[...nodes.values()].flat().map((variable) => variable.value),
+      ...[...properties.values()].flat(),
+    ].map((node) => ({ node, parent: node.parent }));
     this.variablesStructure.removeUnused();
-    for (const parent of propertyParents) removeEmptyParents(parent);
+    // the rules and at-rules left empty by the removed declarations and
+    // `@property` rules are removed too, e.g. `:root { }`. A keyframe left
+    // empty, e.g. `from { }`, is kept: its `@keyframes` would be removed once
+    // empty, while its animation may be used. The `keyframes` option removes
+    // the unused animations. The rules of CSS modules left empty are kept too:
+    // CSS modules export their class names, and other rules can compose them.
+    const parents = new Set<postcss.Container | postcss.Document>();
+    const cssModules = new Map<postcss.Node, boolean>();
+    for (const { node, parent } of variableNodes) {
+      // a removed node no longer has a parent
+      if (node.parent || !parent || isKeyframe(parent)) continue;
+      if (node.type === "decl") {
+        const root = parent.root();
+        if (!cssModules.has(root)) cssModules.set(root, isCSSModule(root));
+        if (cssModules.get(root)) continue;
+      }
+      parents.add(parent);
+    }
+    for (const parent of parents) removeEmptyParents(parent);
   }
 
   /**
