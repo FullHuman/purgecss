@@ -7,7 +7,7 @@
  */
 
 import * as fs from "fs";
-import * as glob from "fast-glob";
+import fastGlob from "fast-glob";
 import * as path from "path";
 import * as postcss from "postcss";
 import selectorParser from "postcss-selector-parser";
@@ -550,6 +550,28 @@ function getRejectedNode(
 }
 
 /**
+ * Check if a comment inside the node, at any depth, contains the text. It goes
+ * through the children directly, without the overhead of `walkComments`
+ *
+ * @param node - node of postcss AST
+ * @param text - text to look for in the comments
+ */
+function hasCommentWith(node: postcss.Node, text: string): boolean {
+  const children = getRawChildren(node);
+  if (!children) return false;
+  for (const child of children) {
+    if (
+      child.type === "comment"
+        ? child.text.includes(text)
+        : hasCommentWith(child, text)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Check if the node has a css comment indicating to ignore the current selector rule
  *
  * @param rule - rule of postcss AST
@@ -618,12 +640,29 @@ export function mergeExtractorSelectors(
 }
 
 /**
- * Strips quotes of a string
+ * Normalize a font family name, or a value ending with one, to compare it
+ * with the names of the font faces. The quotes are removed, the whitespace
+ * collapsed and the letters lowercased, as font family names are matched
+ * case-insensitively, e.g. `"Body Text"` and `body text` are the same font
  *
- * @param str - string to be stripped
+ * @param fontFamily - font family name or value ending with one
  */
-function stripQuotes(str: string): string {
-  return str.replace(/(^["'])|(["']$)/g, "");
+function normalizeFontFamily(fontFamily: string): string {
+  return fontFamily
+    .replace(/["']/g, " ")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+/**
+ * Get a keyframes name without its quotes. A keyframes name can be written as
+ * a string, `@keyframes "spin"` and `@keyframes spin` define the same keyframes
+ *
+ * @param name - params of a keyframes at-rule, or a word of an animation value
+ */
+function unquoteKeyframesName(name: string): string {
+  return /^(["']).*\1$/.test(name) ? name.slice(1, -1) : name;
 }
 
 /**
@@ -644,17 +683,19 @@ function isAttributeFound(
     return true;
   }
 
+  // the `i` flag matches the value case-insensitively: [type="button" i]
+  const insensitive = attributeNode.insensitive === true;
   switch (attributeNode.operator) {
     case "$=":
-      return selectors.hasAttrSuffix(attributeNode.value);
+      return selectors.hasAttrSuffix(attributeNode.value, insensitive);
     case "~=":
     case "*=":
-      return selectors.hasAttrSubstr(attributeNode.value);
+      return selectors.hasAttrSubstr(attributeNode.value, insensitive);
     case "=":
-      return selectors.hasAttrValue(attributeNode.value);
+      return selectors.hasAttrValue(attributeNode.value, insensitive);
     case "|=":
     case "^=":
-      return selectors.hasAttrPrefix(attributeNode.value);
+      return selectors.hasAttrPrefix(attributeNode.value, insensitive);
     default:
       return true;
   }
@@ -776,6 +817,16 @@ function isPostCSSAtRule(node?: postcss.Node): node is postcss.AtRule {
   return node?.type === "atrule";
 }
 
+/**
+ * Check if the node is a keyframes at-rule, with or without a vendor prefix.
+ * The names of the at-rules are case-insensitive, `@KEYFRAMES` is `@keyframes`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframesAtRule(node?: postcss.Node): node is postcss.AtRule {
+  return isPostCSSAtRule(node) && node.name.toLowerCase().endsWith("keyframes");
+}
+
 function isPostCSSRule(node?: postcss.Node): node is postcss.Rule {
   return node?.type === "rule";
 }
@@ -851,12 +902,19 @@ interface PurgedRoot {
  */
 class PurgeCSS {
   private ignore = false;
+  /**
+   * Whether the css walked through has a comment with an ignore next or
+   * ignore current annotation: the rules are only checked for them if so
+   */
+  private hasIgnoreAnnotations = true;
   private atRules: AtRules = {
     fontFace: [],
     keyframes: [],
   };
 
   private usedAnimations: Set<string> = new Set();
+  /** values of the font shorthands and custom properties, normalized */
+  private fontValues: Set<string> = new Set();
   private usedFontFaces: Set<string> = new Set();
   public selectorsRemoved: Set<string> = new Set();
   public removedNodes: postcss.Node[] = [];
@@ -889,19 +947,23 @@ class PurgeCSS {
       // custom properties kept by an ignore annotation are not registered so
       // they are never removed, but the variables they use still count as used.
       // The variables used by a registered custom property are read from its
-      // value when removing the unused variables, if it is used itself
+      // value when removing the unused variables, if it is used itself.
+      // Function names are case-insensitive, `VAR(--color)` uses `--color`
       if (prop.startsWith("--") && !isIgnored) {
         this.variablesStructure.addVariable(declaration);
       } else {
         this.variablesStructure.addVariableUsageInProperties(
-          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/g),
+          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/gi),
         );
       }
     }
 
     // collect keyframes data
     if (this.options.keyframes) {
-      if (prop === "animation" || prop === "animation-name") {
+      // the animation properties can have a vendor prefix, e.g.
+      // -webkit-animation for the @-webkit-keyframes rules. Property names
+      // are case-insensitive, `ANIMATION` is `animation`
+      if (/^(-[a-z]+-)?animation(-name)?$/i.test(prop)) {
         for (const word of value.split(/[\s,]+/)) {
           this.usedAnimations.add(word);
         }
@@ -918,10 +980,19 @@ class PurgeCSS {
 
     // collect font faces data
     if (this.options.fontFace) {
-      if (prop === "font-family") {
+      // property names are case-insensitive, `FONT-FAMILY` is `font-family`
+      const propName = prop.toLowerCase();
+      if (propName === "font-family") {
         for (const fontName of value.split(",")) {
-          const cleanedFontFace = stripQuotes(fontName.trim());
-          this.usedFontFaces.add(cleanedFontFace);
+          this.usedFontFaces.add(normalizeFontFamily(fontName));
+        }
+      } else if (propName === "font" || prop.startsWith("--")) {
+        // the font shorthand ends with the font families, after the font
+        // size, e.g. `700 2rem/1.2 Brand, sans-serif`, and custom properties
+        // can hold a font shorthand or font families. The values are matched
+        // with the font faces once all of them are known
+        for (const fontValue of value.split(",")) {
+          this.fontValues.add(normalizeFontFamily(fontValue));
         }
       }
       return;
@@ -954,6 +1025,10 @@ class PurgeCSS {
   private isIgnored(node: postcss.ChildNode, index: number): boolean {
     if (this.ignore) {
       return true;
+    }
+
+    if (!this.hasIgnoreAnnotations) {
+      return false;
     }
 
     const annotation = this.removals.previousSibling(node, index);
@@ -1005,7 +1080,7 @@ class PurgeCSS {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         filesNames.push(
-          ...glob.sync(globFile, {
+          ...fastGlob.sync(globFile, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs.map((glob) =>
               glob.replace(/^\.\//, ""),
@@ -1091,13 +1166,25 @@ class PurgeCSS {
   private evaluateAtRule(node: postcss.AtRule, index: number): void {
     const isIgnored = this.isIgnored(node, index);
 
-    // when tracking variables, collect var() usages from declarations
-    // nested inside at-rules (e.g. @media, @supports, ...)
+    // collect the variables, animations and font faces used by the
+    // declarations directly inside an at-rule, e.g. an at-rule nested in a
+    // rule (@media, @container, @starting-style, ...) or @page. The
+    // declarations of @font-face define a font face, they do not use one.
+    // Only the custom properties declared in @media and @supports can be
+    // removed when they are unused: other at-rules may use them in another way
+    // than `var()`, e.g. @theme of Tailwind CSS
     if (
-      this.options.variables &&
-      (node.name === "media" || node.name === "supports")
+      (this.options.variables ||
+        this.options.keyframes ||
+        this.options.fontFace) &&
+      node.name.toLowerCase() !== "font-face"
     ) {
-      this.collectDeclarationsDataOfNode(node, isIgnored);
+      const canRemoveVariables =
+        node.name === "media" || node.name === "supports";
+      this.collectDeclarationsDataOfNode(
+        node,
+        isIgnored || !canRemoveVariables,
+      );
     }
 
     // exit if it is kept by an ignore annotation
@@ -1116,7 +1203,7 @@ class PurgeCSS {
     }
 
     // keyframes
-    if (this.options.keyframes && node.name.endsWith("keyframes")) {
+    if (this.options.keyframes && isKeyframesAtRule(node)) {
       this.atRules.keyframes.push(node);
       return;
     }
@@ -1125,7 +1212,7 @@ class PurgeCSS {
       for (const childNode of node.nodes) {
         if (childNode.type === "decl" && childNode.prop === "font-family") {
           this.atRules.fontFace.push({
-            name: stripQuotes(childNode.value),
+            name: normalizeFontFamily(childNode.value),
             node,
           });
         }
@@ -1153,11 +1240,7 @@ class PurgeCSS {
     }
 
     // collect variables and exit if it is inside a keyframes
-    if (
-      node.parent &&
-      isPostCSSAtRule(node.parent) &&
-      node.parent.name.endsWith("keyframes")
-    ) {
+    if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
       if (isPostCSSRule(node)) this.collectDeclarationsDataOfNode(node);
       return;
@@ -1170,7 +1253,7 @@ class PurgeCSS {
 
     // exit if it has an ignore rule comment inside, still collecting what its
     // declarations use
-    if (hasIgnoreAnnotation(node, this.removals)) {
+    if (this.hasIgnoreAnnotations && hasIgnoreAnnotation(node, this.removals)) {
       this.collectDeclarationsDataOfNode(node, true);
       return;
     }
@@ -1183,7 +1266,16 @@ class PurgeCSS {
     // themselves. Second pass will remove selectors containing empty
     // :where and :is.
     node.selector = selectorParser((selectorsParsed) => {
+      // the second pass stringifies every selector left: it only runs when
+      // the rule has a :where or :is, which most rules do not have
+      let hasWhereOrIs = false;
       selectorsParsed.walk((selector) => {
+        if (
+          selector.type === "pseudo" &&
+          (selector.value === ":where" || selector.value === ":is")
+        ) {
+          hasWhereOrIs = true;
+        }
         if (selector.type !== "selector") {
           return;
         }
@@ -1205,6 +1297,8 @@ class PurgeCSS {
           selector.remove();
         }
       });
+
+      if (!hasWhereOrIs) return;
 
       // removes selectors containing empty :where and :is
       selectorsParsed.walk((selector) => {
@@ -1279,7 +1373,7 @@ class PurgeCSS {
     for (const option of cssOptions) {
       if (typeof option === "string") {
         processedOptions.push(
-          ...glob.sync(option, {
+          ...fastGlob.sync(option, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs,
           }),
@@ -1560,6 +1654,21 @@ class PurgeCSS {
    * Remove unused font-faces
    */
   public removeUnusedFontFaces(): void {
+    // a font face is used by the font shorthands and custom properties
+    // ending with its name. Several font faces often share a name, e.g. one
+    // per weight or unicode range: each name is only matched once
+    const checkedNames = new Set<string>();
+    for (const { name } of this.atRules.fontFace) {
+      if (this.usedFontFaces.has(name) || checkedNames.has(name)) continue;
+      checkedNames.add(name);
+      for (const fontValue of this.fontValues) {
+        if (fontValue === name || fontValue.endsWith(` ${name}`)) {
+          this.usedFontFaces.add(name);
+          break;
+        }
+      }
+    }
+
     for (const { name, node } of this.atRules.fontFace) {
       if (!this.usedFontFaces.has(name)) {
         const parent = node.parent;
@@ -1573,9 +1682,18 @@ class PurgeCSS {
    * Remove unused keyframes
    */
   public removeUnusedKeyframes(): void {
+    // the names are compared without their quotes: `@keyframes "spin"` is
+    // used by `animation: spin`, and `@keyframes spin` by
+    // `animation-name: "spin"`
+    const usedAnimations = new Set(
+      [...this.usedAnimations].map(unquoteKeyframesName),
+    );
     for (const node of this.atRules.keyframes) {
+      const name = unquoteKeyframesName(node.params);
+      // the safelist is also matched with the quotes, as written in the css
       if (
-        !this.usedAnimations.has(node.params) &&
+        !usedAnimations.has(name) &&
+        !this.isKeyframesSafelisted(name) &&
         !this.isKeyframesSafelisted(node.params)
       ) {
         const parent = node.parent;
@@ -1705,6 +1823,9 @@ class PurgeCSS {
     root: PostCSSRoot,
     selectors: ExtractorResultSets,
   ): void {
+    // the ignore current annotation contains the ignore next one. The
+    // annotations are only removed during the walk, never added
+    this.hasIgnoreAnnotations = hasCommentWith(root, IGNORE_ANNOTATION_NEXT);
     // the nodes are removed once the whole tree has been walked through
     try {
       root.walk((node, index) => {
