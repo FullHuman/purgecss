@@ -262,3 +262,79 @@ describe("keep keyframes used by prefixed animation properties", () => {
     expect(purgedCSS.includes("@-webkit-keyframes unused")).toBe(false);
   });
 });
+
+describe("keep keyframes used by animation properties written in another case", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: '<div class="spinner pulse fade"></div>',
+          extension: "html",
+        },
+      ],
+      css: [
+        {
+          raw: `
+            @keyframes spin { to { transform: rotate(360deg); } }
+            @keyframes pulse { to { opacity: 0.5; } }
+            @-webkit-keyframes fade { to { opacity: 0; } }
+            @keyframes unused { to { opacity: 0; } }
+            .spinner { ANIMATION: spin 1s linear infinite; }
+            .pulse { Animation-Name: pulse; }
+            .fade { -WEBKIT-ANIMATION: fade 1s; }
+          `,
+        },
+      ],
+      keyframes: true,
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps `@keyframes spin` used by ANIMATION", () => {
+    expect(purgedCSS.includes("@keyframes spin")).toBe(true);
+  });
+
+  it("keeps `@keyframes pulse` used by Animation-Name", () => {
+    expect(purgedCSS.includes("@keyframes pulse")).toBe(true);
+  });
+
+  it("keeps `@-webkit-keyframes fade` used by -WEBKIT-ANIMATION", () => {
+    expect(purgedCSS.includes("@-webkit-keyframes fade")).toBe(true);
+  });
+
+  it("removes `@keyframes unused`", () => {
+    expect(purgedCSS.includes("@keyframes unused")).toBe(false);
+  });
+});
+
+describe("keyframes at-rules written in another case", () => {
+  const css = `
+    @KEYFRAMES spin { from { top: 1px; } 50% { top: 2px; } to { top: 0; } }
+    @-webkit-KeyFrames spin { from { top: 1px; } to { top: 0; } }
+    @KEYFRAMES unused { from { top: 1px; } to { top: 0; } }
+    .spinner { animation: spin 1s; }
+  `;
+
+  async function purge(keyframes: boolean): Promise<string> {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="spinner"></div>', extension: "html" }],
+      css: [{ raw: css }],
+      keyframes,
+    });
+    return result.css;
+  }
+
+  it("keeps them, with all their keyframes", async () => {
+    expect(await purge(false)).toBe(css);
+  });
+
+  it("only removes the unused ones with the keyframes option", async () => {
+    const purgedCSS = await purge(true);
+    expect(purgedCSS).toContain(
+      "@KEYFRAMES spin { from { top: 1px; } 50% { top: 2px; } to { top: 0; } }",
+    );
+    expect(purgedCSS).toContain("@-webkit-KeyFrames spin");
+    expect(purgedCSS).not.toContain("unused");
+  });
+});

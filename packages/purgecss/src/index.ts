@@ -795,6 +795,16 @@ function isPostCSSAtRule(node?: postcss.Node): node is postcss.AtRule {
   return node?.type === "atrule";
 }
 
+/**
+ * Check if the node is a keyframes at-rule, with or without a vendor prefix.
+ * The names of the at-rules are case-insensitive, `@KEYFRAMES` is `@keyframes`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframesAtRule(node?: postcss.Node): node is postcss.AtRule {
+  return isPostCSSAtRule(node) && node.name.toLowerCase().endsWith("keyframes");
+}
+
 function isPostCSSRule(node?: postcss.Node): node is postcss.Rule {
   return node?.type === "rule";
 }
@@ -897,12 +907,13 @@ class PurgeCSS {
       // custom properties kept by an ignore annotation are not registered so
       // they are never removed, but the variables they use still count as used.
       // The variables used by a registered custom property are read from its
-      // value when removing the unused variables, if it is used itself
+      // value when removing the unused variables, if it is used itself.
+      // Function names are case-insensitive, `VAR(--color)` uses `--color`
       if (prop.startsWith("--") && !isIgnored) {
         this.variablesStructure.addVariable(declaration);
       } else {
         this.variablesStructure.addVariableUsageInProperties(
-          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/g),
+          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/gi),
         );
       }
     }
@@ -910,8 +921,9 @@ class PurgeCSS {
     // collect keyframes data
     if (this.options.keyframes) {
       // the animation properties can have a vendor prefix, e.g.
-      // -webkit-animation for the @-webkit-keyframes rules
-      if (/^(-[a-z]+-)?animation(-name)?$/.test(prop)) {
+      // -webkit-animation for the @-webkit-keyframes rules. Property names
+      // are case-insensitive, `ANIMATION` is `animation`
+      if (/^(-[a-z]+-)?animation(-name)?$/i.test(prop)) {
         for (const word of value.split(/[\s,]+/)) {
           this.usedAnimations.add(word);
         }
@@ -928,11 +940,13 @@ class PurgeCSS {
 
     // collect font faces data
     if (this.options.fontFace) {
-      if (prop === "font-family") {
+      // property names are case-insensitive, `FONT-FAMILY` is `font-family`
+      const propName = prop.toLowerCase();
+      if (propName === "font-family") {
         for (const fontName of value.split(",")) {
           this.usedFontFaces.add(normalizeFontFamily(fontName));
         }
-      } else if (prop === "font" || prop.startsWith("--")) {
+      } else if (propName === "font" || prop.startsWith("--")) {
         // the font shorthand ends with the font families, after the font
         // size, e.g. `700 2rem/1.2 Brand, sans-serif`, and custom properties
         // can hold a font shorthand or font families. The values are matched
@@ -1133,7 +1147,7 @@ class PurgeCSS {
     }
 
     // keyframes
-    if (this.options.keyframes && node.name.endsWith("keyframes")) {
+    if (this.options.keyframes && isKeyframesAtRule(node)) {
       this.atRules.keyframes.push(node);
       return;
     }
@@ -1170,11 +1184,7 @@ class PurgeCSS {
     }
 
     // collect variables and exit if it is inside a keyframes
-    if (
-      node.parent &&
-      isPostCSSAtRule(node.parent) &&
-      node.parent.name.endsWith("keyframes")
-    ) {
+    if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
       if (isPostCSSRule(node)) this.collectDeclarationsDataOfNode(node);
       return;
