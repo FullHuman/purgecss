@@ -134,6 +134,24 @@ export async function getOptions(
   return { ...options, preservePaths };
 }
 
+/**
+ * Returns the path of a css file relative to the output folder, with its
+ * folder hierarchy. The root of an absolute path and the leading `..`
+ * segments are removed, so that the file is always written inside the output
+ * folder, and never over the css file it was read from
+ *
+ * @param file - path of the css file
+ */
+function getPathInOutputFolder(file: string): string {
+  const normalizedPath = path.normalize(file);
+  const segments = normalizedPath
+    .slice(path.parse(normalizedPath).root.length)
+    .split(path.sep);
+  // a normalized path only has `..` segments at its start
+  while (segments[0] === "..") segments.shift();
+  return segments.join(path.sep);
+}
+
 export async function run(program: Command) {
   const options = await getOptions(program);
   const { preservePaths, ...purgeOptions } = options;
@@ -168,15 +186,17 @@ export async function run(program: Command) {
       let outputPath: string;
       if (preservePaths && purgedResult?.file) {
         // Preserve the folder hierarchy
-        outputPath = `${options.output}/${purgedResult.file}`;
+        outputPath = path.join(
+          options.output,
+          getPathInOutputFolder(purgedResult.file),
+        );
       } else {
         // Default behavior: flatten to just the filename
         const fileName = purgedResult?.file?.split("/").pop();
         outputPath = `${options.output}/${fileName}`;
       }
       // Ensure the directory exists
-      const dir = outputPath.substring(0, outputPath.lastIndexOf("/"));
-      await fs.promises.mkdir(dir, { recursive: true });
+      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
       await fs.promises.writeFile(outputPath, purgedResult.css);
     }
   } else {
