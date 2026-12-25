@@ -1049,8 +1049,10 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
 
   let root: string;
   beforeAll(() => {
-    root = fs.mkdtempSync(
-      path.join(os.tmpdir(), "rollup-plugin-purgecss-vite-"),
+    // realpath: the temporary directory of macOS is behind a symlink, and Vite
+    // resolves its root to its real path
+    root = fs.realpathSync(
+      fs.mkdtempSync(path.join(os.tmpdir(), "rollup-plugin-purgecss-vite-")),
     );
     const files: Record<string, string> = {
       "index.html": `<!doctype html><html><body><div class="used-html"></div><script type="module" src="/src/main.js"></script></body></html>`,
