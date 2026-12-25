@@ -25,10 +25,9 @@ describe("Glob", () => {
     expect(resultsPurge[1].css.includes("h4")).toBe(false);
   });
 
-  // Uses the built ES module: Node, and the bundlers that read the `module`
-  // field, import fast-glob, a CommonJS module, from it as an ES module, where
-  // `sync` is only a property of the default export. ts-jest compiles the
-  // imports to `require()`, which hides it.
+  // Uses the built ES module: when Node imports fast-glob, a CommonJS module,
+  // from an ES module, `sync` is only a property of its default export. ts-jest
+  // compiles the imports to `require()`, which hides it.
   it("glob expressions in content/css work with the ES module build", () => {
     const esmBuild = pathToFileURL(
       path.join(__dirname, "../lib/purgecss.esm.js"),
