@@ -166,6 +166,64 @@ describe("keep keyframes referenced via CSS variables", () => {
   });
 });
 
+describe("keyframes names written as strings", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: '<div class="spinner fader pulse"></div>',
+          extension: "html",
+        },
+      ],
+      css: [
+        {
+          raw: `
+            @keyframes "spin" { to { transform: rotate(360deg); } }
+            @-webkit-keyframes 'fade' { to { opacity: 0; } }
+            @keyframes pulse { to { opacity: 0.5; } }
+            @keyframes "safelisted" { to { opacity: 0; } }
+            @keyframes "safelisted-quoted" { to { opacity: 0; } }
+            @keyframes "unused" { to { opacity: 0; } }
+            .spinner { animation: spin 1s linear infinite; }
+            .fader { -webkit-animation-name: fade; }
+            .pulse { animation: 2s "pulse"; }
+          `,
+        },
+      ],
+      keyframes: true,
+      safelist: {
+        keyframes: ["safelisted", '"safelisted-quoted"'],
+      },
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it('keeps `@keyframes "spin"` used by `animation: spin`', () => {
+    expect(purgedCSS.includes('@keyframes "spin"')).toBe(true);
+  });
+
+  it("keeps `@-webkit-keyframes 'fade'` used by `-webkit-animation-name: fade`", () => {
+    expect(purgedCSS.includes("@-webkit-keyframes 'fade'")).toBe(true);
+  });
+
+  it('keeps `@keyframes pulse` used by `animation: 2s "pulse"`', () => {
+    expect(purgedCSS.includes("@keyframes pulse")).toBe(true);
+  });
+
+  it("keeps the keyframes safelisted without the quotes", () => {
+    expect(purgedCSS.includes('@keyframes "safelisted"')).toBe(true);
+  });
+
+  it("keeps the keyframes safelisted with the quotes", () => {
+    expect(purgedCSS.includes('@keyframes "safelisted-quoted"')).toBe(true);
+  });
+
+  it('removes `@keyframes "unused"`', () => {
+    expect(purgedCSS.includes('@keyframes "unused"')).toBe(false);
+  });
+});
+
 describe("keep keyframes used by prefixed animation properties", () => {
   let purgedCSS: string;
   beforeAll(async () => {
