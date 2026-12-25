@@ -139,7 +139,7 @@ h6 {
 /* purgecss end ignore */
 ```
 
-Lorsque les options `keyframes`, `fontFace` ou `variables` sont activées, les règles `@keyframes`, `@font-face` et `@property` ajoutées à la safelist par ces commentaires ne sont pas supprimées, pas plus que les keyframes, polices et variables CSS utilisées par les règles de la safelist.
+Lorsque les options `keyframes`, `fontFace` ou `variables` sont activées, les règles `@keyframes`, `@font-face` et `@property` ajoutées à la safelist par ces commentaires ne sont pas supprimées, pas plus que les keyframes, polices et variables CSS utilisées par les règles de la safelist. Les variables CSS déclarées dans une règle de la safelist sont aussi conservées, y compris celles de ses at-rules et règles imbriquées. Après `purgecss ignore` et `purgecss ignore current`, les sélecteurs inutilisés des règles imbriquées sont toujours supprimés.
 
 ### Points d'attention
 
