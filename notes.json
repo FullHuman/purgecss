@@ -26,8 +26,8 @@
     {
       "number": 998,
       "state": "awaiting_approval",
-      "updated_at": "2026-10-26",
-      "note": "Reproduced. Posted verified workaround safelist.variables (needs config file; CLI -s is standard only). Fix idea: keep vars whose name is in content (extractor already returns --x); maintainer decision."
+      "updated_at": "2026-12-26",
+      "note": "Reproduced. Posted verified workaround safelist.variables (config file only). Fix idea (keep vars whose name is in content) changes variables:true output -> maintainer decision; re-checked 12-26, still no reply. Do not PR without maintainer go-ahead."
     },
     {
       "number": 1123,
@@ -97,8 +97,8 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-25",
-      "result": "12-25: purgecss 434 tests, index.ts 99.45% lines; uncovered 443/699/1335 + bin.ts 92 are defensive. 12-03 all other pkgs checked: remaining gaps low value.",
+      "checked_at": "2026-12-26",
+      "result": "12-26: 865 tests pass (10 pkgs). purgecss index.ts 99.45% lines; purgecss-from-jsx (after #1604) 100% lines, uncovered branches = state.selectors?. (always set). Other gaps low value (12-03).",
       "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
     },
     {
@@ -109,9 +109,9 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-25",
-      "result": "12-25: no Dependabot PRs open (monthly). pnpm outdated: patch/minor only (postcss 8.5.35, selector-parser 7.2.1, commander 15.1, eslint 10.17...). Audit: pnpm 12.9.1 CRITICAL GHSA-jg5c (12.10.0), glob/semver/domutils/parse5 dev-only.",
-      "follow_up": "All dev/tooling only. package.json (packageManager) + overrides: suggest-only in monthly. Re-run pnpm audit after next maintainer override/bump."
+      "checked_at": "2026-12-26",
+      "result": "12-26: draft PR (branch repo-assist/eng-pnpm-12.10.1-2026-12-26) bumps packageManager pnpm 12.9.1->12.10.1 (+lockfile packageManagerDependencies only): clears critical GHSA-jg5c; audit 11->10 (7 mod/3 high, all dev). No GVS in use (local node_modules/.pnpm). No Dependabot PRs open.",
+      "follow_up": "protected-files policy is request-review (not blocked): package.json/pnpm-lock PRs allowed, flag for review. Dependabot never bumps packageManager. Remaining audit: glob(test-exclude), semver, domutils/parse5 (cheerio)."
     },
     {
       "area": "release",
@@ -121,15 +121,15 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-25",
-      "result": "12-25 19h: 1 RA PR open: #1662 (CLI --preserve-paths), merges clean with main 79351fa (after #1663/#1664), no human comments.",
+      "checked_at": "2026-12-26",
+      "result": "12-26: 2 RA PRs: #1662 (CLI --preserve-paths, clean with main 79351fa) + new pnpm 12.10.1 PR (number unknown at creation). No human comments.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-05",
-      "result": "12-05: maintainer merged #1644 (push:[main]+pull_request+workflow_dispatch), #1638 closed.",
-      "follow_up": "Setup: NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm, run from repo dir (else latest pnpm). Keep env+PATH for pnpm and git commit (husky). Jest from package dir. Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
+      "checked_at": "2026-12-26",
+      "result": "12-26: all Build/Test runs on main since #1645 green; webpack flaky test not recurred.",
+      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm (from repo dir). Keep env+PATH for pnpm and git commit (husky). Jest from package dir. Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
     },
     {
       "area": "qa",
@@ -224,14 +224,19 @@
       "note": "Community PR #1502 conflicts with main; main case fixed by #1501. Remaining value: drop vars used only by removed keyframes (main keeps --spin-angle). Mentioned in monthly issue only."
     },
     {
-      "task": 6,
-      "item": "pr-1662",
-      "note": "Draft PR #1662 (branch repo-assist/fix-cli-preserve-paths-parent-folders-801c96ade86e1e72): maintain; merges clean with main 79351fa and #1659/#1647."
-    },
-    {
       "task": 2,
       "item": "untouched-older-issues",
       "note": "All open issues addressed/deferred; no human activity as of 12-25 19h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
+    },
+    {
+      "task": 6,
+      "item": "pr-1662",
+      "note": "Draft PR #1662 (branch repo-assist/fix-cli-preserve-paths-parent-folders-801c96ade86e1e72): maintain; merges clean with main 79351fa."
+    },
+    {
+      "task": 6,
+      "item": "pr-pnpm-12.10.1",
+      "note": "Draft PR branch repo-assist/eng-pnpm-12.10.1-2026-12-26 (pnpm 12.10.1, GHSA-jg5c). Look up its number next run; monthly links it by head-branch search. If lockfile conflicts: rerun pnpm install with new pnpm."
     }
   ]
 }
