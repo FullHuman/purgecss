@@ -98,13 +98,13 @@
     {
       "area": "tests",
       "checked_at": "2026-12-26",
-      "result": "12-26: 865 tests pass (10 pkgs). purgecss index.ts 99.45% lines; purgecss-from-jsx (after #1604) 100% lines, uncovered branches = state.selectors?. (always set). Other gaps low value (12-03).",
+      "result": "12-26 18h: 874 tests pass (10 pkgs; purgecss 443). utils.ts + VariablesStructure.ts 100% on style-query branch; index.ts 99.46% lines. Gap areas low value (12-03).",
       "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
     },
     {
       "area": "code",
-      "checked_at": "2026-12-25",
-      "result": "12-25 19h: reviewed maintainer #1663/#1664 (nested ignore current/vars): edge cases + postcss plugin OK. Pre-existing (9.1.0): ignore/ignore current comments left in output inside start/end range, in rule kept by ignore next, in keyframes step. Cosmetic; no PR.",
+      "checked_at": "2026-12-26",
+      "result": "12-26: probed modern CSS (@container/@scope/nesting/:has/@property/if()/anchor): bug = vars named in style() queries removed (variables:true) -> PR branch repo-assist/fix-style-query-variables. Design-level, no PR: :has() and @scope root args never evaluated.",
       "follow_up": "Leftover-annotation fix must not empty-remove safelisted rules (isRemovableComment keeps annotations). Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge."
     },
     {
@@ -122,7 +122,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-26",
-      "result": "12-26: 2 RA PRs: #1662 (CLI --preserve-paths, clean with main 79351fa) + new pnpm 12.10.1 PR (number unknown at creation). No human comments.",
+      "result": "12-26 18h: 3 RA PRs: #1662 (CLI --preserve-paths), #1665 (pnpm 12.10.1, CodeQL/Vercel green), new style-query PR (number unknown at creation). #1662/#1665 merge clean with main 79351fa; no human comments.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
@@ -235,8 +235,13 @@
     },
     {
       "task": 6,
-      "item": "pr-pnpm-12.10.1",
-      "note": "Draft PR branch repo-assist/eng-pnpm-12.10.1-2026-12-26 (pnpm 12.10.1, GHSA-jg5c). Look up its number next run; monthly links it by head-branch search. If lockfile conflicts: rerun pnpm install with new pnpm."
+      "item": "pr-1665",
+      "note": "Draft PR #1665 (branch repo-assist/eng-pnpm-12.10.1-2026-12-26-dab233d21d65561b): maintain. If lockfile conflicts: rerun pnpm install with new pnpm."
+    },
+    {
+      "task": 6,
+      "item": "pr-style-query-vars",
+      "note": "Draft PR branch repo-assist/fix-style-query-variables (keep vars named in @container style()/if() style queries). Look up its number next run."
     }
   ]
 }
