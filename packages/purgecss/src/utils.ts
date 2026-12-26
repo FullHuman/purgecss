@@ -42,3 +42,34 @@ export function matchesPattern(
   regExp.lastIndex = 0;
   return regExp.test(value);
 }
+
+/**
+ * Get the custom properties named in the style queries of a value, e.g.
+ * `--theme` in `@container style(--theme: dark)` or in
+ * `if(style(--theme: dark): white; else: black)`. A style query names the
+ * custom properties it reads without `var()`. The variables of a `var()` in a
+ * style query, e.g. `style(--color: var(--brand))`, are found too.
+ *
+ * @param value - value of a declaration, or parameters of an at-rule
+ */
+export function getStyleQueryVariables(value: string): string[] {
+  const variables: string[] = [];
+  // function names are case-insensitive, `STYLE()` is `style()`
+  for (const match of value.matchAll(/(?<![\w-])style\(/gi)) {
+    // the query ends at the parenthesis closing `style(`, it can contain
+    // other parentheses, e.g. `style((--a: 1) and (--b: 2))`
+    const start = match.index + match[0].length;
+    let end = start;
+    for (let depth = 1; end < value.length; end++) {
+      if (value[end] === "(") depth++;
+      else if (value[end] === ")") depth--;
+      if (depth === 0) break;
+    }
+    for (const [name] of value
+      .slice(start, end)
+      .matchAll(/--(?:[\w-]|[^\p{ASCII}]|\\.)+/gu)) {
+      variables.push(name);
+    }
+  }
+  return variables;
+}

@@ -273,3 +273,134 @@ describe("keep CSS variables used by var() written in another case", () => {
     expect(purgedCSS).not.toContain("--unused");
   });
 });
+
+describe("keep CSS variables used by style queries", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="a b"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `
+            @property --theme {
+              syntax: "*";
+              inherits: true;
+              initial-value: light;
+            }
+            :root {
+              --theme: dark;
+              --size: large;
+              --rounded: yes;
+              --accent: blue;
+              --brand: blue;
+              --scheme: dark;
+              --contrast: more;
+              --unused: black;
+            }
+            .b { --fg: if(style(--contrast: more): black; else: gray); }
+            @container style(--theme: dark) { .a { color: white; } }
+            @container card STYLE((--size: large) and (--rounded)) {
+              .a { padding: 2rem; }
+            }
+            @container style(--accent: var(--brand)) { .a { color: blue; } }
+            .a { color: if(style(--scheme: dark): white; else: black); }
+            .b { background: var(--fg); }
+          `,
+        },
+      ],
+      variables: true,
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  // the declarations end with a semicolon, unlike the queries of the same
+  // variables, e.g. `style(--theme: dark)`
+  it("keeps the variables of the style queries of @container", () => {
+    expect(purgedCSS).toContain("--theme: dark;");
+    expect(purgedCSS).toContain("--size: large;");
+    expect(purgedCSS).toContain("--rounded: yes;");
+  });
+
+  it("keeps the @property of a variable used by a style query", () => {
+    expect(purgedCSS).toContain("@property --theme");
+  });
+
+  it("keeps the variables used by var() in a style query", () => {
+    expect(purgedCSS).toContain("--accent: blue;");
+    expect(purgedCSS).toContain("--brand: blue;");
+  });
+
+  it("keeps the variables of the style queries of if()", () => {
+    expect(purgedCSS).toContain("--scheme: dark;");
+  });
+
+  it("keeps the variables of if() in a used variable", () => {
+    expect(purgedCSS).toContain("--fg: if(style(--contrast: more)");
+    expect(purgedCSS).toContain("--contrast: more;");
+  });
+
+  it("removes the unused variable", () => {
+    expect(purgedCSS).not.toContain("--unused");
+  });
+
+  it("removes the variables of the style queries removed with their rules", async () => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="a"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `
+            :root {
+              --emptied: 1;
+              --nested: 1;
+              --in-variable: 1;
+              --in-removed-rule: 1;
+            }
+            @container style(--emptied: 1) { .unused { color: red; } }
+            .unused { @container style(--nested: 1) { color: red; } }
+            :root { --unused: if(style(--in-variable: 1): red); }
+            .unused { color: if(style(--in-removed-rule: 1): red); }
+            .a { color: red; }
+          `,
+        },
+      ],
+      variables: true,
+    });
+    expect(result.css).not.toContain("--emptied");
+    expect(result.css).not.toContain("--nested");
+    expect(result.css).not.toContain("--in-variable");
+    expect(result.css).not.toContain("--in-removed-rule");
+    expect(result.css).not.toContain("@container");
+  });
+
+  it("keeps the variables of a style query in an ignored range", async () => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="a"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `
+            :root { --theme: dark; }
+            /* purgecss start ignore */
+            @container style(--theme: dark) { .unused { color: red; } }
+            /* purgecss end ignore */
+          `,
+        },
+      ],
+      variables: true,
+    });
+    expect(result.css).toContain("--theme: dark;");
+    expect(result.css).toContain("@container style(--theme: dark)");
+  });
+
+  it("keeps the variables of a style query in another css file", async () => {
+    const [variables] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="a"></div>', extension: "html" }],
+      css: [
+        { raw: ":root { --theme: dark; --unused: black; }" },
+        { raw: "@container style(--theme: dark) { .a { color: red; } }" },
+      ],
+      variables: true,
+    });
+    expect(variables.css).toContain("--theme: dark;");
+    expect(variables.css).not.toContain("--unused");
+  });
+});
