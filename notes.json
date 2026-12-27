@@ -97,15 +97,15 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-26",
-      "result": "12-26 18h: 874 tests pass (10 pkgs; purgecss 443). utils.ts + VariablesStructure.ts 100% on style-query branch; index.ts 99.46% lines. Gap areas low value (12-03).",
+      "checked_at": "2026-12-27",
+      "result": "12-27 18h: 874 tests pass on var-fallback branch (10 pkgs; purgecss 443 = main 434 + 9 new).",
       "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
     },
     {
       "area": "code",
-      "checked_at": "2026-12-26",
-      "result": "12-26: probed modern CSS (@container/@scope/nesting/:has/@property/if()/anchor): bug = vars named in style() queries removed (variables:true) -> PR branch repo-assist/fix-style-query-variables. Design-level, no PR: :has() and @scope root args never evaluated.",
-      "follow_up": "Leftover-annotation fix must not empty-remove safelisted rules (isRemovableComment keeps annotations). Open design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge."
+      "checked_at": "2026-12-27",
+      "result": "12-27 18h: probed :is/:where/:not/nth-child(of)/::part/:host/::slotted/@layer/escapes/view-transition/:state + pug/jsx/tsx/html extractors: as designed. Bug: font face/keyframes last in var() fallback removed -> PR branch repo-assist/fix-var-fallback-keyframes-font-faces.",
+      "follow_up": "Not handled: keyframes in if() (spin;). nth-child(of .x)/:host(.x) args never evaluated (like :has). var only used by removed keyframes kept (#1502). Design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge."
     },
     {
       "area": "dependencies",
@@ -122,7 +122,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-27",
-      "result": "12-27: 4 RA PRs: #1662 (CLI --preserve-paths), #1665 (pnpm 12.10.1), #1666 (style-query vars, CodeQL/Vercel green), new release 9.2.0 PR (number unknown). All merge clean with main 79351fa and each other; no human comments.",
+      "result": "12-27 18h: 5 RA PRs: #1662, #1665, #1666, #1667 (release 9.2.0, CodeQL green), new var-fallback PR (number unknown). All merge clean with main 79351fa and each other; no human comments.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-25 19h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
+      "note": "All open issues addressed/deferred; no human activity as of 12-27 18h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
     },
     {
       "task": 6,
@@ -245,8 +245,13 @@
     },
     {
       "task": 6,
-      "item": "pr-release-9.2.0",
-      "note": "Draft release PR branch repo-assist/release-9.2.0 (look up number next run). If PRs with changesets merge first: regenerate only if maintainer asks."
+      "item": "pr-1667",
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1659/#1647/var-fallback PR: regenerate only if maintainer asks."
+    },
+    {
+      "task": 6,
+      "item": "pr-var-fallback",
+      "note": "Draft PR (branch repo-assist/fix-var-fallback-keyframes-font-faces, look up number): font face/keyframes in var() fallback. Maintain; merges clean with main 79351fa."
     }
   ]
 }
