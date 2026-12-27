@@ -1,5 +1,36 @@
 # purgecss-webpack-plugin
 
+## 9.2.0
+
+### Patch Changes
+
+- 7b5e878: Purge the CSS assets whose name has more than one `?`, and only keep the assets of the last compilation in `purgedStats`.
+
+  - The extension of an asset was read from what is before the last `?` of its name instead of the first: an asset named `main.css?v=1?x`, which webpack writes to `main.css`, was silently not purged.
+  - With the `rejected` option, `purgedStats` was only ever added to. In watch mode with a hash in the name of the assets, e.g. `filename: "[name].css?[contenthash]"` with mini-css-extract-plugin, every rebuild added a key and the keys of the assets that no longer exist were kept. The assets of a compiler are now removed from `purgedStats` when its next compilation starts. With a plugin instance shared by several compilers, the assets of the other compilers are kept.
+
+- 7b5e878: Key `purgedStats` by the final names of the assets.
+
+  With the `rejected` option, the keys of `purgedStats` were the names the assets had when they were purged. With `optimization.realContentHash`, enabled in production mode, webpack and Rspack then replace the content hash in the name of an asset with the hash of its final content: with `filename: "[name].[contenthash].css"`, the key matched no emitted asset. The keys now follow the assets that are renamed after they are purged. To follow them, the name an asset is purged under is stored in its asset info, as `purgecssName`, when `rejected` is set.
+
+- Updated dependencies [bb27dc5]
+- Updated dependencies [c36a02a]
+- Updated dependencies [72b1697]
+- Updated dependencies [0b2df23]
+- Updated dependencies [346672b]
+- Updated dependencies [346672b]
+- Updated dependencies [9468914]
+- Updated dependencies [14e2102]
+- Updated dependencies [9fa1fbd]
+- Updated dependencies [79351fa]
+- Updated dependencies [84da309]
+- Updated dependencies [fa1fa37]
+- Updated dependencies [2cbb236]
+- Updated dependencies [da151b7]
+- Updated dependencies [ee99627]
+- Updated dependencies [eefd746]
+  - purgecss@9.2.0
+
 ## 9.1.0
 
 ### Minor Changes

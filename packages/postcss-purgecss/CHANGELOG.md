@@ -1,5 +1,28 @@
 # @fullhuman/postcss-purgecss
 
+## 9.2.0
+
+### Patch Changes
+
+- d906c05: Indent every selector of the `rejected` message the same, one per line: the first one was indented with 10 spaces and the others with 2. Document how to print the message with postcss-reporter, which only prints the warnings and errors by default, and the options without effect in the plugin (`output`, `stdin`, `stdout`, `rejectedCss` and `sourceMap`).
+- Updated dependencies [bb27dc5]
+- Updated dependencies [c36a02a]
+- Updated dependencies [72b1697]
+- Updated dependencies [0b2df23]
+- Updated dependencies [346672b]
+- Updated dependencies [346672b]
+- Updated dependencies [9468914]
+- Updated dependencies [14e2102]
+- Updated dependencies [9fa1fbd]
+- Updated dependencies [79351fa]
+- Updated dependencies [84da309]
+- Updated dependencies [fa1fa37]
+- Updated dependencies [2cbb236]
+- Updated dependencies [da151b7]
+- Updated dependencies [ee99627]
+- Updated dependencies [eefd746]
+  - purgecss@9.2.0
+
 ## 9.1.0
 
 ### Minor Changes
