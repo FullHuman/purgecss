@@ -103,14 +103,14 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-27",
-      "result": "12-27 18h: probed :is/:where/:not/nth-child(of)/::part/:host/::slotted/@layer/escapes/view-transition/:state + pug/jsx/tsx/html extractors: as designed. Bug: font face/keyframes last in var() fallback removed -> PR branch repo-assist/fix-var-fallback-keyframes-font-faces.",
+      "checked_at": "2026-12-28",
+      "result": "12-28 18h: rejectedCss lacked font faces/keyframes/variables/@property removed by those options -> PR branch repo-assist/fix-rejected-css-removed-at-rules. At-rule names compared case-sensitively (@FONT-FACE, @Media): errs toward keeping, no PR.",
       "follow_up": "Not handled: keyframes in if() (spin;). nth-child(of .x)/:host(.x) args never evaluated (like :has). var only used by removed keyframes kept (#1502). Design items: rollup cross-file, JSX ExtractorResultDetailed, CLI sourceMap+--output, CLI -s merge."
     },
     {
       "area": "dependencies",
       "checked_at": "2026-12-28",
-      "result": "12-28: draft PR (branch repo-assist/eng-semver-override-2026-12-28) adds pnpm-workspace overrides semver 6->6.3.2, 7->7.8.6 (GHSA-rfgr; api-extractor pins ~7.7.4). audit 11->9. #1665 pnpm still open.",
+      "result": "12-28 18h: no Dependabot PRs; pnpm outdated patch/minor only (runtime: postcss 8.5.35, postcss-selector-parser 7.2.1, commander 15.1.0, through2). Dependabot monthly run (~01-01) will open them: no PR. #1669 semver override open, #1665 pnpm open.",
       "follow_up": "Remaining audit (major-only fixes, in monthly Define goal): glob 10.5.0 via test-exclude (needs 14; test-exclude uses glob.sync), domutils 3/parse5 7 via cheerio. protected-files = request-review. No Dependabot PRs open."
     },
     {
@@ -122,13 +122,13 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-28",
-      "result": "12-28: 6 RA PRs: #1662, #1665, #1666, #1667, #1668 (CodeQL+Vercel green), new semver override PR (number unknown). All merge clean with main 79351fa; no human comments.",
+      "result": "12-28 18h: 7 RA PRs: #1662, #1665, #1666, #1667, #1668, #1669 (CodeQL+Vercel green), new rejectedCss PR (number unknown). All merge clean with main 79351fa; no human comments.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-26",
-      "result": "12-26: all Build/Test runs on main since #1645 green; webpack flaky test not recurred.",
+      "checked_at": "2026-12-28",
+      "result": "12-28: workflows reviewed: changeset publish-plan exists (changesets 3.2.0). stale-issues.yml message says 90 days but days-before-stale is 180 (workflow file, cosmetic, not touched). Main Build/Test green since #1645.",
       "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm (from repo dir). Keep env+PATH for pnpm and git commit (husky). Jest from package dir. Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-28 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
+      "note": "All open issues addressed/deferred; no human activity as of 12-28 18h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
     },
     {
       "task": 6,
@@ -246,7 +246,7 @@
     {
       "task": 6,
       "item": "pr-1667",
-      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1659/#1647/#1668: regenerate only if maintainer asks."
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1659/#1647/#1668/rejectedCss PR: regenerate only if maintainer asks."
     },
     {
       "task": 6,
@@ -255,8 +255,13 @@
     },
     {
       "task": 6,
-      "item": "pr-semver-override",
-      "note": "Draft PR (branch repo-assist/eng-semver-override-2026-12-28, look up number): semver overrides. If lockfile conflicts: rerun pnpm install --no-frozen-lockfile."
+      "item": "pr-1669",
+      "note": "Draft PR #1669 (branch repo-assist/eng-semver-override-2026-12-28-4a6e29c64e075b63): semver overrides. If lockfile conflicts: rerun pnpm install --no-frozen-lockfile."
+    },
+    {
+      "task": 6,
+      "item": "pr-rejected-css",
+      "note": "Draft PR (branch repo-assist/fix-rejected-css-removed-at-rules, look up number): rejectedCss gets removed font faces/keyframes/variables, sorted by source offset. Not in release PR #1667."
     }
   ]
 }
