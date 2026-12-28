@@ -249,6 +249,8 @@ await new PurgeCSS().purge({
 
 If you would like to keep the discarded CSS you can do so by using the `rejectedCss` option.
 
+The rejected CSS also contains the `@font-face` and `@keyframes` rules and the CSS variables removed by the `fontFace`, `keyframes` and `variables` options, with the `@property` rules of the variables. Like the rejected rules, they are wrapped in copies of the at-rules and rules they were in, e.g. `@media print { @keyframes fade { ... } }`, and they keep the order of the CSS.
+
 ```js
 await new PurgeCSS().purge({
   content: ['index.html', '**/*.js', '**/*.html', '**/*.vue'],
