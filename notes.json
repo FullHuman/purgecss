@@ -122,7 +122,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-29",
-      "result": "12-29: 8 RA PRs: #1662, #1665, #1666, #1667, #1668, #1669, #1670 (Vercel green), new gulp rejected PR (number unknown). All merge clean with main 79351fa and with each other; no human comments. Next scheduled runs = maintenance-only.",
+      "result": "12-29 20h: 8 RA PRs #1662 #1665 #1666 #1667 #1668 #1669 #1670 #1671 (CodeQL+Vercel green). All 8 octopus-merged on main 79351fa: install frozen OK (pnpm 12.10.1), build OK, 895 tests, lint 0 err/10 warn. Labelled fix PRs bug, #1665/#1669 security. No human comments.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
     },
     {
@@ -226,7 +226,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-29 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659."
+      "note": "All open issues addressed/deferred; no human activity as of 12-29 20h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659 (fork commits not fetched locally)."
     },
     {
       "task": 6,
@@ -236,7 +236,7 @@
     {
       "task": 6,
       "item": "pr-1667",
-      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1668/#1670/#1659/#1647/gulp PR: regenerate only if maintainer asks."
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1668/#1670/#1671/#1659/#1647: regenerate only if maintainer asks."
     },
     {
       "task": 6,
@@ -260,8 +260,8 @@
     },
     {
       "task": 6,
-      "item": "pr-gulp-rejected",
-      "note": "Draft PR (branch repo-assist/fix-gulp-rejected-empty-<suffix>, look up number): gulp rejected:true empty output. Not in release PR #1667 (only touches gulp package.json/CHANGELOG)."
+      "item": "pr-1671",
+      "note": "Draft PR #1671 (branch repo-assist/fix-gulp-rejected-empty-a8397b77a57ea170): gulp rejected:true empty output. Not in release PR #1667."
     }
   ]
 }
