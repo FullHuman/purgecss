@@ -56,6 +56,22 @@ describe("gulp-purgecss with buffer and the rejected option", () => {
       done();
     });
   });
+
+  it("returns an empty file when no selector is rejected", (done) => {
+    const fileTest = new File({
+      contents: Buffer.from(".used { color: red; }", "utf-8"),
+    });
+    const myGulpPurgecss = gulpPurgecss({
+      content: ["./__tests__/test.html"],
+      rejected: true,
+    });
+
+    myGulpPurgecss.write(fileTest);
+    myGulpPurgecss.once("data", (file) => {
+      expect(file.contents.toString("utf8")).toBe("");
+      done();
+    });
+  });
 });
 
 describe("gulp-purgecss with buffer and the content files", () => {
