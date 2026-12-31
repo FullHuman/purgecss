@@ -6,12 +6,6 @@
   },
   "issues": [
     {
-      "number": 913,
-      "state": "awaiting_approval",
-      "updated_at": "2026-12-25",
-      "note": "Community PR #1659 (fork, CI green 22/24/26): greedy also tested against attribute values. Labelled bug. 12-25: still merges clean with main d1ef27f (all 8 RA PRs + #1660 merged); main+#1659+#1647: build OK, 855 tests, lint 0 err. No PR comment."
-    },
-    {
       "number": 1339,
       "state": "deferred",
       "updated_at": "2026-11-19",
@@ -54,12 +48,6 @@
       "note": "Design-level feature request (auto-generate HTML lists), only still-relevant bumps; no question to answer. Revisit only on maintainer direction."
     },
     {
-      "number": 1263,
-      "state": "awaiting_approval",
-      "updated_at": "2026-12-25",
-      "note": "Community PR #1647 (12-17, fork, CI not run): exports map + .d.mts/.d.cts. bug label applied. 12-25: merges clean with main d1ef27f; main+#1647+#1659: build OK, 855 tests, lint 0 err. No PR comment."
-    },
-    {
       "number": 1593,
       "state": "resolution_recommended",
       "updated_at": "2026-12-25",
@@ -97,9 +85,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-29",
-      "result": "12-29: 865 on main (10 pkgs), 868 with gulp PR. Gaps not worth tests: RunContentCache (postcss) / ContentFilesRecorder (rollup) forwarding methods (PurgeCSS only calls get/set), Vite code (child process), defensive branches. gulp stream rejected branch was the real gap -> PR.",
-      "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test timed out once (CI Node 22, #1655 run 50123162808). 12/12 local passes; webpack calls handler before watch() (Watching.js) but rm/recreate before watch is handled. Root cause unknown; fix only if it recurs."
+      "checked_at": "2026-12-31",
+      "result": "12-31: main Build/Test failed Node 22 after #1673: webpack css-modules beforeAll over Jest 5s default. css-modules/source-map/index/config-file had no timeout (others 30_000). Repro: 32 busy loops + --coverage, 11 fail -> 0. PR branch repo-assist/test-webpack-build-timeouts.",
+      "follow_up": "Flaky candidate left: content.test.ts missing-file watch test (has 30s, timed out once in #1655 run 50123162808); fix only if it recurs. Coverage gaps (RunContentCache/ContentFilesRecorder forwarding, Vite child process, defensive branches) not worth tests."
     },
     {
       "area": "code",
@@ -109,9 +97,9 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-30",
-      "result": "12-30: Dependabot #1672 minimatch 11.0.10->11.0.31 (lockfile only, dev via override ^11.0.1), CI green 22/24/26. Conflicts with #1669: 3 @typescript-eslint snapshot lines; resolution minimatch 11.0.31 + semver 7.8.6 (frozen install OK). prepare script = npm run build (not run for registry installs).",
-      "follow_up": "Remaining audit (major-only fixes, in monthly Define goal): glob 10.5.0 via test-exclude (needs 14; test-exclude uses glob.sync), domutils 3/parse5 7 via cheerio. protected-files = request-review. No Dependabot PRs open."
+      "checked_at": "2026-12-31",
+      "result": "12-31: main audit 20 (5 high). New high js-yaml GHSA-2xrw-5p2q-h55j (dev only): lockfile-only PR branch repo-assist/eng-js-yaml-2026-12-31 (pnpm update -r --depth Infinity js-yaml) -> 18 (3 high). #1672 still conflicts with #1669 (3 lockfile lines).",
+      "follow_up": "Major-only (monthly Define goal): glob 10.5.0 (test-exclude) + 14.0.9 (#1661 override) need 15.0.14 (GHSA-ph72, GHSA-w4g8 new 12-31); domutils 4/parse5 8 via cheerio. protected-files = request-review."
     },
     {
       "area": "release",
@@ -122,14 +110,14 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-31",
-      "result": "12-31 07h: main 79351fa, 8 RA heads + #1672 unchanged since 12-30 (all merge clean), no human comments/reviews, monthly #1624 no checkbox edits/comments. Octopus verified 12-30 (895 tests). Nothing pushed; noop.",
-      "follow_up": "Build/Test does not run on RA PRs: verify via local merge-tree/worktree. push_to_pull_request_branch: repo + exact head ref (suffix -801c96ade86e1e72). Never merge main into PR branches."
+      "result": "12-31 20h: main ca988cd (#1647/#1659/#1665/#1671/#1673 merged). 6 RA PRs (#1662/#1666/#1667/#1668/#1669/#1670) merge clean, no human comments. Octopus: frozen install (pnpm 12.31.0), build, lint 0 err, 946 tests. Nothing pushed. +2 new PRs this run -> 8 open.",
+      "follow_up": "Build/Test does not run on RA PRs: verify via local worktree. Run tests with pnpm -r --workspace-concurrency=1 (parallel run got a Jest worker SIGKILLed by sandbox memory). push_to_pull_request_branch: repo + exact head ref (has hash suffix). Never merge main into PR branches."
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-28",
-      "result": "12-28: workflows reviewed: changeset publish-plan exists (changesets 3.2.0). stale-issues.yml message says 90 days but days-before-stale is 180 (workflow file, cosmetic, not touched). Main Build/Test green since #1645.",
-      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm (from repo dir). Keep env+PATH for pnpm and git commit (husky). Jest from package dir. Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/**."
+      "checked_at": "2026-12-31",
+      "result": "12-31: main run 52991425788 (#1673) failed Node 22 only: webpack test timeout -> Task 9 PR. #1674 fork run awaits maintainer approval. pnpm now 12.31.0 (FORCE_COLOR fix in scripts/test-exports.ts).",
+      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm. Keep env+PATH for pnpm and git commit (husky). Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/** (coverage/ adds warnings)."
     },
     {
       "area": "qa",
@@ -214,11 +202,6 @@
   ],
   "priorities": [
     {
-      "task": 2,
-      "item": "issue-913",
-      "note": "#1659 covers greedy only; standard/deep still see the attribute name. Follow up only if maintainer asks; #1495 (blocklist) still uses full selector form."
-    },
-    {
       "task": 6,
       "item": "pr-1502-note",
       "note": "Community PR #1502 conflicts with main; main case fixed by #1501. Remaining value: drop vars used only by removed keyframes (main keeps --spin-angle). Mentioned in monthly issue only."
@@ -226,17 +209,12 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-31 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495. #1593 close suggested. #1263 -> #1647, #913 -> #1659 (fork commits not fetched locally)."
-    },
-    {
-      "task": 6,
-      "item": "pr-1665",
-      "note": "Draft PR #1665 (branch repo-assist/eng-pnpm-12.10.1-2026-12-26-dab233d21d65561b): maintain. If lockfile conflicts: rerun pnpm install with new pnpm."
+      "note": "All open issues addressed/deferred; no human activity as of 12-31 20h. #913/#1263 closed by #1659/#1647. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (now also conflicts in safelist.test.ts). #1593 close suggested."
     },
     {
       "task": 6,
       "item": "pr-1667",
-      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Excludes changesets of #1662/#1666/#1668/#1670/#1671/#1659/#1647: regenerate only if maintainer asks."
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Missing changesets of merged #1659/#1647/#1671 and open RA fixes: regenerate only if maintainer asks."
     },
     {
       "task": 6,
@@ -260,8 +238,18 @@
     },
     {
       "task": 6,
-      "item": "pr-1671",
-      "note": "Draft PR #1671 (branch repo-assist/fix-gulp-rejected-empty-a8397b77a57ea170): gulp rejected:true empty output. Not in release PR #1667."
+      "item": "pr-webpack-timeouts",
+      "note": "Draft PR created 12-31 20h: test(purgecss-webpack-plugin) allow 30 seconds for every webpack build (local branch repo-assist/test-webpack-build-timeouts; real head ref has hash suffix; find number by title). Fixes main Node 22 failure."
+    },
+    {
+      "task": 6,
+      "item": "pr-js-yaml",
+      "note": "Draft PR created 12-31 20h: build: update js-yaml to 3.15.3 and 4.3.3 (local branch repo-assist/eng-js-yaml-2026-12-31, lockfile only). Close if Dependabot opens a duplicate first. Replace title-search links in monthly with numbers."
+    },
+    {
+      "task": 2,
+      "item": "pr-1674",
+      "note": "Community PR #1674 (~= whole word, |= dash prefix). Verified 12-31 via patch on main: 2 new tests fail without fix, 439 purgecss tests pass, applies on RA octopus. Labelled bug. No comment posted."
     }
   ]
 }
