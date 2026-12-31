@@ -1,5 +1,5 @@
 import PluginError from "plugin-error";
-import { PurgeCSS } from "purgecss";
+import { PurgeCSS, ResultPurge } from "purgecss";
 import * as internal from "stream";
 import { objectTransform, transform } from "through2";
 import VinylFile from "vinyl";
@@ -43,6 +43,17 @@ function toPluginError(e: unknown): unknown {
   return e instanceof Error ? new PluginError(PLUGIN_NAME, e.message) : e;
 }
 
+// with the rejected option, the file lists the removed selectors as empty
+// rules instead of the purged css: an empty file when none is removed
+function getContents(
+  purge: ResultPurge,
+  rejected: boolean | undefined,
+): string {
+  return rejected && purge.rejected
+    ? purge.rejected.map((selector) => `${selector} {}`).join("\n")
+    : purge.css;
+}
+
 /**
  *
  * @param options - options
@@ -74,10 +85,7 @@ function gulpPurgeCSS(options: UserDefinedOptions): internal.Transform {
         };
         const purgedCSSResults = await new PurgeCSS().purge(optionsGulp);
         const purge = purgedCSSResults[0];
-        const result =
-          optionsGulp.rejected && purge.rejected
-            ? purge.rejected.join(" {}\n") + " {}"
-            : purge.css;
+        const result = getContents(purge, optionsGulp.rejected);
         file.contents = Buffer.from(result, "utf-8");
 
         // apply source map to the chain
@@ -103,10 +111,7 @@ function gulpPurgeCSS(options: UserDefinedOptions): internal.Transform {
 
         const purgedCSSResults = await new PurgeCSS().purge(optionsGulp);
         const purge = purgedCSSResults[0];
-        const result =
-          optionsGulp.rejected && purge.rejected
-            ? purge.rejected.join(" {}\n") + " {}"
-            : purge.css;
+        const result = getContents(purge, optionsGulp.rejected);
 
         // the contents were read to the end: piping them into the new stream
         // would not end it with every kind of stream, e.g. not with the
