@@ -1840,7 +1840,17 @@ class PurgeCSS {
     // if there is any greedy safelist pattern, run all the selector parts through them
     // if there is any match, return true
     if (this.options.safelist.greedy.length > 0) {
-      const selectorParts = selector.nodes.map(this.getSelectorValue);
+      // the value of an attribute selector is part of the selector too, and so
+      // is each of its words: `icon-` in `[class*=" icon-"]`
+      const selectorParts = selector.nodes.flatMap((selectorNode) =>
+        selectorNode.type === "attribute" && selectorNode.value
+          ? [
+              selectorNode.attribute,
+              selectorNode.value,
+              ...selectorNode.value.split(/\s+/),
+            ]
+          : [this.getSelectorValue(selectorNode)],
+      );
       if (
         selectorParts.some(
           (selectorPart) =>

@@ -1,5 +1,5 @@
 import purgeFromJsx from "@fullhuman/purgecss-from-jsx";
-import acorn from "acorn";
+import type * as acorn from "acorn";
 import * as ts from "typescript";
 
 /**
