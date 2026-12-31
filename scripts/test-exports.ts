@@ -1,181 +1,146 @@
-import { execFileSync } from "child_process";
+import { execFileSync, spawnSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 
-export interface PluginExportCase {
+export interface PackageExportCase {
   packageName: string;
   packageDir: string;
-  peerDeps: Array<{ name: string; target: string }>;
-  esmCode: string;
-  cjsRequireCode: string;
-  runtimeCheckExpr: string;
+  /** dependencies of the package imported by the code below */
+  dependencies?: string[];
+  /** code of a consumer using `import ... from` */
+  importCode: string;
+  /** code of a consumer using `import ... = require()` */
+  requireCode: string;
+  /** expression checking the export, `mod`, at runtime */
+  runtimeCheck: string;
 }
 
-const repoRoot = path.resolve(__dirname, "..");
-const tscBin = path.join(repoRoot, "node_modules/.bin/tsc");
+const nodeModules = path.resolve(__dirname, "../node_modules");
 
-const consumerModes = [
+const nodenext = {
+  module: "nodenext",
+  moduleResolution: "nodenext",
+  // also checks the declarations of the package
+  skipLibCheck: false,
+};
+
+const commonjs = {
+  module: "commonjs",
+  moduleResolution: "node",
+  ignoreDeprecations: "6.0",
+};
+
+const consumers = [
   {
-    name: "esm nodenext",
-    pkgType: "module",
-    compilerOptions: {
-      module: "nodenext",
-      moduleResolution: "nodenext",
-      skipLibCheck: false,
-    },
-    useRequireSyntax: false,
+    name: "nodenext, ES module",
+    type: "module",
+    compilerOptions: nodenext,
+    code: "importCode",
   },
   {
-    name: "cjs nodenext import",
-    pkgType: "commonjs",
-    compilerOptions: {
-      module: "nodenext",
-      moduleResolution: "nodenext",
-      skipLibCheck: false,
-    },
-    useRequireSyntax: false,
+    name: "nodenext, CommonJS",
+    type: "commonjs",
+    compilerOptions: nodenext,
+    code: "importCode",
   },
   {
-    name: "cjs nodenext require",
-    pkgType: "commonjs",
-    compilerOptions: {
-      module: "nodenext",
-      moduleResolution: "nodenext",
-      skipLibCheck: false,
-    },
-    useRequireSyntax: true,
+    name: "nodenext, CommonJS with import = require()",
+    type: "commonjs",
+    compilerOptions: nodenext,
+    code: "requireCode",
   },
   {
     name: "bundler",
-    pkgType: "module",
-    compilerOptions: {
-      module: "esnext",
-      moduleResolution: "bundler",
-    },
-    useRequireSyntax: false,
+    type: "module",
+    compilerOptions: { module: "esnext", moduleResolution: "bundler" },
+    code: "importCode",
   },
   {
-    name: "commonjs esModuleInterop",
-    pkgType: "commonjs",
-    compilerOptions: {
-      module: "commonjs",
-      moduleResolution: "node",
-      esModuleInterop: true,
-      ignoreDeprecations: "6.0",
-    },
-    useRequireSyntax: false,
+    name: "commonjs with esModuleInterop",
+    type: "commonjs",
+    compilerOptions: { ...commonjs, esModuleInterop: true },
+    code: "importCode",
   },
   {
-    name: "commonjs require",
-    pkgType: "commonjs",
-    compilerOptions: {
-      module: "commonjs",
-      moduleResolution: "node",
-      esModuleInterop: false,
-      ignoreDeprecations: "6.0",
-    },
-    useRequireSyntax: true,
+    name: "commonjs without esModuleInterop",
+    type: "commonjs",
+    compilerOptions: { ...commonjs, esModuleInterop: false },
+    code: "requireCode",
   },
-];
+] as const;
 
-function linkPackage(
-  nodeModulesDir: string,
-  name: string,
-  target: string,
-): void {
-  const dest = path.join(nodeModulesDir, name);
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.symlinkSync(target, dest);
-}
-
-function copyPublishedPackage(
-  nodeModulesDir: string,
-  name: string,
-  packageDir: string,
-): void {
-  const dest = path.join(nodeModulesDir, name);
-  fs.mkdirSync(dest, { recursive: true });
-  fs.copyFileSync(
-    path.join(packageDir, "package.json"),
-    path.join(dest, "package.json"),
-  );
-  fs.cpSync(path.join(packageDir, "lib"), path.join(dest, "lib"), {
-    recursive: true,
-  });
-}
-
-export function definePluginExportTests(spec: PluginExportCase): void {
-  describe(`${spec.packageName} package exports and types`, () => {
-    let tempDir: string;
+/**
+ * Tests that the built package, in `lib`, can be imported in the module modes
+ * of TypeScript and in Node, and that its types match what Node loads
+ */
+export function testPackageExports(spec: PackageExportCase): void {
+  describe(`${spec.packageName} exports`, () => {
+    let consumerDir: string;
 
     beforeAll(() => {
-      tempDir = fs.realpathSync(
-        fs.mkdtempSync(path.join(os.tmpdir(), "purgecss-exports-")),
-      );
-      const nodeModules = path.join(tempDir, "node_modules");
-      copyPublishedPackage(nodeModules, spec.packageName, spec.packageDir);
-      for (const dep of spec.peerDeps) {
-        linkPackage(nodeModules, dep.name, dep.target);
+      consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), "purgecss-exports-"));
+      const link = (name: string, target: string) => {
+        const file = path.join(consumerDir, "node_modules", name);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.symlinkSync(target, file, "junction");
+      };
+      link(spec.packageName, spec.packageDir);
+      for (const name of spec.dependencies ?? []) {
+        link(name, path.join(spec.packageDir, "node_modules", name));
       }
     });
 
     afterAll(() => {
-      fs.rmSync(tempDir, { recursive: true, force: true });
+      fs.rmSync(consumerDir, { recursive: true, force: true });
     });
 
-    it.each(consumerModes)(
-      "type-checks under $name",
-      ({ name, pkgType, compilerOptions, useRequireSyntax }) => {
-        const caseDir = path.join(tempDir, name.replace(/[^a-z0-9]+/gi, "-"));
-        fs.mkdirSync(caseDir, { recursive: true });
+    it.each(consumers)(
+      "has types for $name",
+      ({ name, type, compilerOptions, code }) => {
+        const dir = path.join(consumerDir, name.replace(/\W+/g, "-"));
+        fs.mkdirSync(dir);
         fs.writeFileSync(
-          path.join(caseDir, "package.json"),
-          JSON.stringify({ name: "consumer", private: true, type: pkgType }),
+          path.join(dir, "package.json"),
+          JSON.stringify({ type }),
         );
+        fs.writeFileSync(path.join(dir, "index.ts"), spec[code]);
         fs.writeFileSync(
-          path.join(caseDir, "tsconfig.json"),
+          path.join(dir, "tsconfig.json"),
           JSON.stringify({
             compilerOptions: {
               noEmit: true,
               strict: true,
-              lib: ["esnext", "dom"],
+              typeRoots: [path.join(nodeModules, "@types")],
+              types: ["node"],
               ...compilerOptions,
             },
           }),
         );
-        fs.writeFileSync(
-          path.join(caseDir, "index.ts"),
-          useRequireSyntax ? spec.cjsRequireCode : spec.esmCode,
-        );
 
-        execFileSync(tscBin, ["-p", path.join(caseDir, "tsconfig.json")], {
-          encoding: "utf8",
-        });
+        const { stdout, status } = spawnSync(
+          process.execPath,
+          [path.join(nodeModules, "typescript/bin/tsc"), "-p", dir],
+          { encoding: "utf8" },
+        );
+        expect({ stdout, status }).toEqual({ stdout: "", status: 0 });
       },
     );
 
-    it("loads callable plugin via both CJS require and ESM import", () => {
-      const cjsOut = execFileSync(
+    it.each([
+      ["require()", "commonjs", `const mod = require("${spec.packageName}");`],
+      ["import", "module", `import mod from "${spec.packageName}";`],
+    ])("is loaded by Node with %s", (_, inputType, load) => {
+      const output = execFileSync(
         process.execPath,
         [
-          "-e",
-          `const mod = require(${JSON.stringify(spec.packageName)}); const check = ${spec.runtimeCheckExpr}; console.log(JSON.stringify(check(mod)));`,
+          `--input-type=${inputType}`,
+          "--eval",
+          `${load} console.log(${spec.runtimeCheck});`,
         ],
-        { cwd: tempDir, encoding: "utf8" },
-      ).trim();
-      expect(JSON.parse(cjsOut)).toBe(true);
-
-      const esmOut = execFileSync(
-        process.execPath,
-        [
-          "--input-type=module",
-          "-e",
-          `import mod from ${JSON.stringify(spec.packageName)}; const check = ${spec.runtimeCheckExpr}; console.log(JSON.stringify(check(mod)));`,
-        ],
-        { cwd: tempDir, encoding: "utf8" },
-      ).trim();
-      expect(JSON.parse(esmOut)).toBe(true);
+        { cwd: consumerDir, encoding: "utf8" },
+      );
+      expect(output.trim()).toBe("true");
     });
   });
 }

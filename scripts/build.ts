@@ -110,10 +110,17 @@ const extractorAPIBaseConfig: IExtractorConfigPrepareOptions = {
 };
 
 /**
- * Rewrites an API Extractor `.d.ts` with a single `export default <ident>` to a
- * CommonJS `.d.cts` matching Rollup's `exports: "auto"` (`module.exports =`),
- * moving exported types into `declare namespace <ident>` so both `import =`
- * and `import default, { type ... }` work under `nodenext` and `commonjs`.
+ * Makes the declarations of a package match its CommonJS build, the file Node
+ * loads for both `require()` and `import`. With `exports: "auto"`, Rollup
+ * writes a lone default export as `module.exports = <name>`, declared with
+ * `export = <name>` and not with `export default <name>`: TypeScript would
+ * otherwise expect the export under `.default` with `"module": "nodenext"`.
+ *
+ * The exported types move to a namespace merged with the export, so that
+ * `import plugin, { type Options }` still works.
+ *
+ * Declarations with other exported values are returned unchanged: Rollup
+ * writes these as `exports.<name> =`, which they already describe.
  */
 export function toCommonJsDeclaration(dtsText: string): string {
   const sourceFile = ts.createSourceFile(
@@ -198,8 +205,7 @@ export function toCommonJsDeclaration(dtsText: string): string {
       continue;
     }
 
-    // Any other exported value declaration prevents `exports: "auto"` from
-    // emitting `module.exports = <default>`.
+    // another exported value: not a `module.exports = <name>` build
     return dtsText;
   }
 
@@ -220,10 +226,9 @@ export function toCommonJsDeclaration(dtsText: string): string {
 }
 
 export async function extractAPI(packageFolder: string): Promise<void> {
-  const packageJsonPath = path.resolve(packageFolder, "package.json");
   const extractorAPIConfig = ExtractorConfig.prepare({
     ...extractorAPIBaseConfig,
-    packageJsonFullPath: packageJsonPath,
+    packageJsonFullPath: path.resolve(packageFolder, "package.json"),
     configObject: {
       ...extractorAPIBaseConfig.configObject,
       projectFolder: packageFolder,
@@ -231,18 +236,7 @@ export async function extractAPI(packageFolder: string): Promise<void> {
   });
   await Extractor.invoke(extractorAPIConfig);
 
-  const packageJson = JSON.parse(
-    await asyncFs.readFile(packageJsonPath, "utf8"),
-  ) as { name: string };
-  const unscopedName = packageJson.name.replace(/^@[^/]+\//, "");
-  const dtsPath = path.resolve(packageFolder, "lib", `${unscopedName}.d.ts`);
+  const dtsPath = extractorAPIConfig.publicTrimmedFilePath;
   const dtsText = await asyncFs.readFile(dtsPath, "utf8");
-  await asyncFs.writeFile(
-    path.resolve(packageFolder, "lib", `${unscopedName}.d.mts`),
-    dtsText,
-  );
-  await asyncFs.writeFile(
-    path.resolve(packageFolder, "lib", `${unscopedName}.d.cts`),
-    toCommonJsDeclaration(dtsText),
-  );
+  await asyncFs.writeFile(dtsPath, toCommonJsDeclaration(dtsText));
 }
