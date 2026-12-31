@@ -152,7 +152,8 @@ export function testPackageExports(spec: PackageExportCase): void {
         [
           `--input-type=${inputType}`,
           "--eval",
-          `${load} console.log(${spec.runtimeCheck});`,
+          // a string, as Node colors booleans with FORCE_COLOR, which pnpm sets
+          `${load} console.log(String(${spec.runtimeCheck}));`,
         ],
         { cwd: consumerDir, encoding: "utf8" },
       );
