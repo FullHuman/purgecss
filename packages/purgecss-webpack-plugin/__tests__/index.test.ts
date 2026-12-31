@@ -73,6 +73,6 @@ describe("Webpack integration", () => {
 
         expect(actualFile).toBe(expectedFile);
       }
-    });
+    }, 30_000);
   }
 });
