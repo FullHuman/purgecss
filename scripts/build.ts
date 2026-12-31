@@ -64,6 +64,7 @@ const extractorAPIBaseConfig: IExtractorConfigPrepareOptions = {
   packageJsonFullPath: undefined,
   configObject: {
     projectFolder: "",
+    newlineKind: "lf",
     compiler: {
       tsconfigFilePath: "tsconfig.json",
     },
@@ -117,10 +118,11 @@ const extractorAPIBaseConfig: IExtractorConfigPrepareOptions = {
  * otherwise expect the export under `.default` with `"module": "nodenext"`.
  *
  * The exported types move to a namespace merged with the export, so that
- * `import plugin, { type Options }` still works.
+ * `import plugin, { type Options }` still works. Without exported types, the
+ * empty namespace is what allows `import * as plugin`.
  *
- * Declarations with other exported values are returned unchanged: Rollup
- * writes these as `exports.<name> =`, which they already describe.
+ * Declarations with other exports, e.g. of values, which Rollup writes as
+ * `exports.<name> =`, are returned unchanged.
  */
 export function toCommonJsDeclaration(dtsText: string): string {
   const sourceFile = ts.createSourceFile(
@@ -218,11 +220,16 @@ export function toCommonJsDeclaration(dtsText: string): string {
     output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
   }
 
-  output = output.trimEnd();
-  if (exportedTypes.length > 0) {
-    output += `\n\ndeclare namespace ${defaultExportName} {\n    export type { ${exportedTypes.join(", ")} };\n}`;
-  }
-  return `${output}\n\nexport = ${defaultExportName};\n`;
+  const typeExports =
+    exportedTypes.length > 0
+      ? `\n    export type { ${exportedTypes.join(", ")} };\n`
+      : "";
+  return `${output.trimEnd()}
+
+declare namespace ${defaultExportName} {${typeExports}}
+
+export = ${defaultExportName};
+`;
 }
 
 export async function extractAPI(packageFolder: string): Promise<void> {

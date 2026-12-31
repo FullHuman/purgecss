@@ -7,6 +7,8 @@ testPackageExports({
   dependencies: ["@fullhuman/purgecss-from-jsx", "acorn", "typescript"],
   importCode: `
     import purgeFromTsx from "@fullhuman/purgecss-from-tsx";
+    import * as namespace from "@fullhuman/purgecss-from-tsx";
+    export { namespace };
     export const selectors: string[] = purgeFromTsx()("<a />");
   `,
   requireCode: `

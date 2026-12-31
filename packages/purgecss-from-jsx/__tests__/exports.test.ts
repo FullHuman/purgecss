@@ -7,6 +7,8 @@ testPackageExports({
   dependencies: ["acorn", "acorn-jsx", "acorn-jsx-walk", "acorn-walk"],
   importCode: `
     import purgeFromJsx from "@fullhuman/purgecss-from-jsx";
+    import * as namespace from "@fullhuman/purgecss-from-jsx";
+    export { namespace };
     export const selectors: string[] = purgeFromJsx()("<a />");
   `,
   requireCode: `
