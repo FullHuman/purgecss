@@ -4,6 +4,13 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "gulp-purgecss",
   packageDir: path.resolve(__dirname, ".."),
+  dependencies: [
+    "plugin-error",
+    "postcss",
+    "purgecss",
+    "through2",
+    "vinyl-sourcemaps-apply",
+  ],
   importCode: `
     import purgecss, { type UserDefinedOptions } from "gulp-purgecss";
     const options: UserDefinedOptions = { content: [] };

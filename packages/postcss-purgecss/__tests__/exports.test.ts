@@ -4,7 +4,7 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "@fullhuman/postcss-purgecss",
   packageDir: path.resolve(__dirname, ".."),
-  dependencies: ["postcss"],
+  dependencies: ["fast-glob", "postcss", "purgecss"],
   importCode: `
     import postcss from "postcss";
     import purgecss, { type DependenciesOptions, type UserDefinedOptions } from "@fullhuman/postcss-purgecss";

@@ -4,7 +4,7 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "rollup-plugin-purgecss",
   packageDir: path.resolve(__dirname, ".."),
-  dependencies: ["rollup"],
+  dependencies: ["@rollup/pluginutils", "postcss", "purgecss", "rollup"],
   importCode: `
     import type { Plugin } from "rollup";
     import purgecss, { type OutputFunction, type UserDefinedOptions } from "rollup-plugin-purgecss";

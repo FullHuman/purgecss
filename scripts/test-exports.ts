@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { execFileSync, spawnSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
@@ -6,8 +7,8 @@ import * as path from "path";
 export interface PackageExportCase {
   packageName: string;
   packageDir: string;
-  /** dependencies of the package imported by the code below */
-  dependencies?: string[];
+  /** packages imported by the build and the types, or by the code below */
+  dependencies: string[];
   /** code of a consumer using `import ... from` */
   importCode: string;
   /** code of a consumer using `import ... = require()` */
@@ -17,6 +18,16 @@ export interface PackageExportCase {
 }
 
 const nodeModules = path.resolve(__dirname, "../node_modules");
+
+/** finds a dependency of the package or, as npm hoists them, of purgecss */
+function findDependency(packageDir: string, name: string): string {
+  const candidates = [packageDir, path.join(packageDir, "../purgecss")].map(
+    (dir) => path.join(dir, "node_modules", name),
+  );
+  const found = candidates.find((dir) => fs.existsSync(dir));
+  if (!found) throw new Error(`${name} is not installed`);
+  return fs.realpathSync(found);
+}
 
 const nodenext = {
   module: "nodenext",
@@ -80,14 +91,19 @@ export function testPackageExports(spec: PackageExportCase): void {
 
     beforeAll(() => {
       consumerDir = fs.mkdtempSync(path.join(os.tmpdir(), "purgecss-exports-"));
-      const link = (name: string, target: string) => {
-        const file = path.join(consumerDir, "node_modules", name);
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.symlinkSync(target, file, "junction");
-      };
-      link(spec.packageName, spec.packageDir);
-      for (const name of spec.dependencies ?? []) {
-        link(name, path.join(spec.packageDir, "node_modules", name));
+      const installDir = path.join(consumerDir, "node_modules");
+      // copied, as a link would resolve its imports from the repository
+      for (const file of ["package.json", "lib"]) {
+        fs.cpSync(
+          path.join(spec.packageDir, file),
+          path.join(installDir, spec.packageName, file),
+          { recursive: true },
+        );
+      }
+      for (const name of spec.dependencies) {
+        const link = path.join(installDir, name);
+        fs.mkdirSync(path.dirname(link), { recursive: true });
+        fs.symlinkSync(findDependency(spec.packageDir, name), link, "junction");
       }
     });
 

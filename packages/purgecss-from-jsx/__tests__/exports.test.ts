@@ -4,6 +4,7 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "@fullhuman/purgecss-from-jsx",
   packageDir: path.resolve(__dirname, ".."),
+  dependencies: ["acorn", "acorn-jsx", "acorn-jsx-walk", "acorn-walk"],
   importCode: `
     import purgeFromJsx from "@fullhuman/purgecss-from-jsx";
     export const selectors: string[] = purgeFromJsx()("<a />");

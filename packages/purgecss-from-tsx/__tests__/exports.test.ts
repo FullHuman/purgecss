@@ -4,6 +4,7 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "@fullhuman/purgecss-from-tsx",
   packageDir: path.resolve(__dirname, ".."),
+  dependencies: ["@fullhuman/purgecss-from-jsx", "acorn", "typescript"],
   importCode: `
     import purgeFromTsx from "@fullhuman/purgecss-from-tsx";
     export const selectors: string[] = purgeFromTsx()("<a />");

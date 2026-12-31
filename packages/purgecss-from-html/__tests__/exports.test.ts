@@ -4,6 +4,7 @@ import { testPackageExports } from "../../../scripts/test-exports";
 testPackageExports({
   packageName: "purgecss-from-html",
   packageDir: path.resolve(__dirname, ".."),
+  dependencies: ["parse5"],
   importCode: `
     import purgecssFromHtml, { type ExtractorResultDetailed } from "purgecss-from-html";
     export const result: ExtractorResultDetailed = purgecssFromHtml("<a></a>");
