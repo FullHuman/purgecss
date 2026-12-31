@@ -7,7 +7,7 @@
  */
 
 import * as fs from "fs";
-import * as glob from "fast-glob";
+import fastGlob from "fast-glob";
 import * as path from "path";
 import * as postcss from "postcss";
 import selectorParser from "postcss-selector-parser";
@@ -550,28 +550,49 @@ function getRejectedNode(
 }
 
 /**
- * Check if the node has a css comment indicating to ignore the current selector rule
+ * Check if a comment inside the node, at any depth, contains the text. It goes
+ * through the children directly, without the overhead of `walkComments`
+ *
+ * @param node - node of postcss AST
+ * @param text - text to look for in the comments
+ */
+function hasCommentWith(node: postcss.Node, text: string): boolean {
+  const children = getRawChildren(node);
+  if (!children) return false;
+  for (const child of children) {
+    if (
+      child.type === "comment"
+        ? child.text.includes(text)
+        : hasCommentWith(child, text)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Remove the ignore current annotations inside a rule, at any depth, and get
+ * the rules they are written in: for each annotation, the closest rule around
+ * it, which is the rule itself or one nested in it
  *
  * @param rule - rule of postcss AST
  * @param removals - removals recorded during the walk
  */
-function hasIgnoreAnnotation(
+function takeIgnoreCurrentAnnotations(
   rule: postcss.Rule,
   removals: DeferredRemovals,
-): boolean {
-  let found = false;
+): postcss.Rule[] {
+  const annotatedRules: postcss.Rule[] = [];
   rule.walkComments((node) => {
-    if (
-      node &&
-      node.type === "comment" &&
-      node.text.includes(IGNORE_ANNOTATION_CURRENT)
-    ) {
-      found = true;
-      // the content of the rule is not walked through yet
-      removals.removeNow(node);
-    }
+    if (!node.text.includes(IGNORE_ANNOTATION_CURRENT)) return;
+    let parent = node.parent as postcss.Node | undefined;
+    while (parent && !isPostCSSRule(parent)) parent = parent.parent;
+    if (parent) annotatedRules.push(parent);
+    // the content of the rule is not walked through yet
+    removals.removeNow(node);
   });
-  return found;
+  return annotatedRules;
 }
 
 /**
@@ -631,6 +652,16 @@ function normalizeFontFamily(fontFamily: string): string {
     .trim()
     .replace(/\s+/g, " ")
     .toLowerCase();
+}
+
+/**
+ * Get a keyframes name without its quotes. A keyframes name can be written as
+ * a string, `@keyframes "spin"` and `@keyframes spin` define the same keyframes
+ *
+ * @param name - params of a keyframes at-rule, or a word of an animation value
+ */
+function unquoteKeyframesName(name: string): string {
+  return /^(["']).*\1$/.test(name) ? name.slice(1, -1) : name;
 }
 
 /**
@@ -785,6 +816,16 @@ function isPostCSSAtRule(node?: postcss.Node): node is postcss.AtRule {
   return node?.type === "atrule";
 }
 
+/**
+ * Check if the node is a keyframes at-rule, with or without a vendor prefix.
+ * The names of the at-rules are case-insensitive, `@KEYFRAMES` is `@keyframes`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframesAtRule(node?: postcss.Node): node is postcss.AtRule {
+  return isPostCSSAtRule(node) && node.name.toLowerCase().endsWith("keyframes");
+}
+
 function isPostCSSRule(node?: postcss.Node): node is postcss.Rule {
   return node?.type === "rule";
 }
@@ -821,6 +862,33 @@ function isPostCSSComment(node?: postcss.Node): node is postcss.Comment {
 }
 
 /**
+ * Check if the node is a keyframe of a `@keyframes` rule, e.g. `from { }`
+ *
+ * @param node - node of postcss AST
+ */
+function isKeyframe(node?: postcss.Node): boolean {
+  return isPostCSSRule(node) && isKeyframesAtRule(node.parent);
+}
+
+/**
+ * Check if the css is a CSS module that is not compiled yet: its file is
+ * named `*.module.*`, or one of its rules has a `composes` declaration
+ *
+ * @param root - root of postcss AST
+ */
+function isCSSModule(root: postcss.Node): boolean {
+  if (/\.module\.\w+(?:$|[?#])/.test(root.source?.input.file ?? "")) {
+    return true;
+  }
+  let hasComposes = false;
+  (root as postcss.Root).walkDecls("composes", () => {
+    hasComposes = true;
+    return false;
+  });
+  return hasComposes;
+}
+
+/**
  * A css file walked through, before it is turned back into css
  */
 interface PurgedRoot {
@@ -847,6 +915,22 @@ interface PurgedRoot {
  */
 class PurgeCSS {
   private ignore = false;
+  /**
+   * Whether the css walked through has a comment with an ignore next or
+   * ignore current annotation: the rules are only checked for them if so
+   */
+  private hasIgnoreAnnotations = true;
+  /**
+   * Rules and at-rules kept by an ignore next or ignore current annotation,
+   * and the ones nested in them: their custom properties are never removed
+   */
+  private ignoredContainers = new WeakSet<postcss.Node>();
+  /**
+   * Rules with an ignore current annotation, and the rules and at-rules
+   * around them: they are kept too, as the annotated rule would be removed
+   * along with them, with the custom properties directly in them
+   */
+  private keptContainers = new WeakSet<postcss.Node>();
   private atRules: AtRules = {
     fontFace: [],
     keyframes: [],
@@ -887,12 +971,13 @@ class PurgeCSS {
       // custom properties kept by an ignore annotation are not registered so
       // they are never removed, but the variables they use still count as used.
       // The variables used by a registered custom property are read from its
-      // value when removing the unused variables, if it is used itself
+      // value when removing the unused variables, if it is used itself.
+      // Function names are case-insensitive, `VAR(--color)` uses `--color`
       if (prop.startsWith("--") && !isIgnored) {
         this.variablesStructure.addVariable(declaration);
       } else {
         this.variablesStructure.addVariableUsageInProperties(
-          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/g),
+          value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/gi),
         );
       }
     }
@@ -900,8 +985,9 @@ class PurgeCSS {
     // collect keyframes data
     if (this.options.keyframes) {
       // the animation properties can have a vendor prefix, e.g.
-      // -webkit-animation for the @-webkit-keyframes rules
-      if (/^(-[a-z]+-)?animation(-name)?$/.test(prop)) {
+      // -webkit-animation for the @-webkit-keyframes rules. Property names
+      // are case-insensitive, `ANIMATION` is `animation`
+      if (/^(-[a-z]+-)?animation(-name)?$/i.test(prop)) {
         for (const word of value.split(/[\s,]+/)) {
           this.usedAnimations.add(word);
         }
@@ -918,11 +1004,13 @@ class PurgeCSS {
 
     // collect font faces data
     if (this.options.fontFace) {
-      if (prop === "font-family") {
+      // property names are case-insensitive, `FONT-FAMILY` is `font-family`
+      const propName = prop.toLowerCase();
+      if (propName === "font-family") {
         for (const fontName of value.split(",")) {
           this.usedFontFaces.add(normalizeFontFamily(fontName));
         }
-      } else if (prop === "font" || prop.startsWith("--")) {
+      } else if (propName === "font" || prop.startsWith("--")) {
         // the font shorthand ends with the font families, after the font
         // size, e.g. `700 2rem/1.2 Brand, sans-serif`, and custom properties
         // can hold a font shorthand or font families. The values are matched
@@ -963,16 +1051,67 @@ class PurgeCSS {
       return true;
     }
 
+    if (!this.hasIgnoreAnnotations) {
+      return false;
+    }
+
     const annotation = this.removals.previousSibling(node, index);
     if (
       isPostCSSComment(annotation) &&
       isIgnoreAnnotation(annotation, "next")
     ) {
       this.removals.remove(annotation);
+      this.ignoredContainers.add(getRawNode(node));
       return true;
     }
 
     return false;
+  }
+
+  /**
+   * Check if a node is nested, at any depth, in a rule or at-rule kept by an
+   * ignore next or ignore current annotation. The css is walked through from
+   * the parents to their children, so checking the parent is enough
+   *
+   * @param node - rule or at-rule of postcss AST
+   */
+  private isInsideIgnored(node: postcss.ChildNode): boolean {
+    if (
+      !this.hasIgnoreAnnotations ||
+      !node.parent ||
+      !this.ignoredContainers.has(getRawNode(node.parent))
+    ) {
+      return false;
+    }
+    this.ignoredContainers.add(getRawNode(node));
+    return true;
+  }
+
+  /**
+   * Check if a rule is kept by an ignore current annotation, written in it or
+   * in one of its nested rules. The annotations are removed
+   *
+   * @param node - rule of postcss AST
+   */
+  private isKeptByIgnoreCurrent(node: postcss.Rule): boolean {
+    if (!this.hasIgnoreAnnotations) return false;
+
+    const rule = getRawNode(node);
+    for (const annotatedRule of takeIgnoreCurrentAnnotations(
+      node,
+      this.removals,
+    )) {
+      let kept: postcss.Node | undefined = getRawNode(annotatedRule);
+      this.ignoredContainers.add(kept);
+      // the annotation is not there anymore when the nested rules are
+      // evaluated: record all of them, from the annotated one up to this one
+      while (kept && kept !== rule) {
+        this.keptContainers.add(kept);
+        kept = kept.parent && getRawNode(kept.parent);
+      }
+      this.keptContainers.add(rule);
+    }
+    return this.keptContainers.has(rule);
   }
 
   /**
@@ -1012,7 +1151,7 @@ class PurgeCSS {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
         filesNames.push(
-          ...glob.sync(globFile, {
+          ...fastGlob.sync(globFile, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs.map((glob) =>
               glob.replace(/^\.\//, ""),
@@ -1097,14 +1236,28 @@ class PurgeCSS {
    */
   private evaluateAtRule(node: postcss.AtRule, index: number): void {
     const isIgnored = this.isIgnored(node, index);
+    const isInsideIgnored = this.isInsideIgnored(node);
+    const isAroundKeptRule = this.keptContainers.has(getRawNode(node));
 
-    // when tracking variables, collect var() usages from declarations
-    // nested inside at-rules (e.g. @media, @supports, ...)
+    // collect the variables, animations and font faces used by the
+    // declarations directly inside an at-rule, e.g. an at-rule nested in a
+    // rule (@media, @container, @starting-style, ...) or @page. The
+    // declarations of @font-face define a font face, they do not use one.
+    // Only the custom properties declared in @media and @supports can be
+    // removed when they are unused: other at-rules may use them in another way
+    // than `var()`, e.g. @theme of Tailwind CSS
     if (
-      this.options.variables &&
-      (node.name === "media" || node.name === "supports")
+      (this.options.variables ||
+        this.options.keyframes ||
+        this.options.fontFace) &&
+      node.name.toLowerCase() !== "font-face"
     ) {
-      this.collectDeclarationsDataOfNode(node, isIgnored);
+      const canRemoveVariables =
+        node.name === "media" || node.name === "supports";
+      this.collectDeclarationsDataOfNode(
+        node,
+        isIgnored || isInsideIgnored || isAroundKeptRule || !canRemoveVariables,
+      );
     }
 
     // exit if it is kept by an ignore annotation
@@ -1112,9 +1265,11 @@ class PurgeCSS {
       return;
     }
 
-    // @property rules of css variables
+    // @property rules of css variables, kept along with the variables when
+    // they are inside an ignored at-rule
     if (
       this.options.variables &&
+      !isInsideIgnored &&
       node.name === "property" &&
       node.params.trim().startsWith("--")
     ) {
@@ -1123,7 +1278,7 @@ class PurgeCSS {
     }
 
     // keyframes
-    if (this.options.keyframes && node.name.endsWith("keyframes")) {
+    if (this.options.keyframes && isKeyframesAtRule(node)) {
       this.atRules.keyframes.push(node);
       return;
     }
@@ -1159,14 +1314,19 @@ class PurgeCSS {
       return;
     }
 
+    // the selectors of a rule nested in an ignored one are still purged, but
+    // not the variables it declares
+    const isInsideIgnored = this.isInsideIgnored(node);
+
     // collect variables and exit if it is inside a keyframes
-    if (
-      node.parent &&
-      isPostCSSAtRule(node.parent) &&
-      node.parent.name.endsWith("keyframes")
-    ) {
+    if (isKeyframesAtRule(node.parent)) {
       // declarations inside keyframes rules
-      if (isPostCSSRule(node)) this.collectDeclarationsDataOfNode(node);
+      if (isPostCSSRule(node)) {
+        this.collectDeclarationsDataOfNode(
+          node,
+          isInsideIgnored || this.keptContainers.has(getRawNode(node)),
+        );
+      }
       return;
     }
 
@@ -1177,7 +1337,7 @@ class PurgeCSS {
 
     // exit if it has an ignore rule comment inside, still collecting what its
     // declarations use
-    if (hasIgnoreAnnotation(node, this.removals)) {
+    if (this.isKeptByIgnoreCurrent(node)) {
       this.collectDeclarationsDataOfNode(node, true);
       return;
     }
@@ -1190,7 +1350,16 @@ class PurgeCSS {
     // themselves. Second pass will remove selectors containing empty
     // :where and :is.
     node.selector = selectorParser((selectorsParsed) => {
+      // the second pass stringifies every selector left: it only runs when
+      // the rule has a :where or :is, which most rules do not have
+      let hasWhereOrIs = false;
       selectorsParsed.walk((selector) => {
+        if (
+          selector.type === "pseudo" &&
+          (selector.value === ":where" || selector.value === ":is")
+        ) {
+          hasWhereOrIs = true;
+        }
         if (selector.type !== "selector") {
           return;
         }
@@ -1213,6 +1382,8 @@ class PurgeCSS {
         }
       });
 
+      if (!hasWhereOrIs) return;
+
       // removes selectors containing empty :where and :is
       selectorsParsed.walk((selector) => {
         if (selector.type !== "selector") {
@@ -1232,7 +1403,9 @@ class PurgeCSS {
     }).processSync(node.selector);
 
     // declarations
-    if (node.selector) this.collectDeclarationsDataOfNode(node);
+    if (node.selector) {
+      this.collectDeclarationsDataOfNode(node, isInsideIgnored);
+    }
 
     // rebuild the rule with the removed selectors, before the rule and its
     // emptied parents are detached from the tree
@@ -1286,7 +1459,7 @@ class PurgeCSS {
     for (const option of cssOptions) {
       if (typeof option === "string") {
         processedOptions.push(
-          ...glob.sync(option, {
+          ...fastGlob.sync(option, {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs,
           }),
@@ -1544,12 +1717,31 @@ class PurgeCSS {
    * Remove unused CSS variables
    */
   public removeUnusedCSSVariables(): void {
-    // the at-rules left empty by the removed `@property` rules are removed too
-    const propertyParents = [...this.variablesStructure.properties.values()]
-      .flat()
-      .map((atRule) => atRule.parent);
+    const { nodes, properties } = this.variablesStructure;
+    const variableNodes = [
+      ...[...nodes.values()].flat().map((variable) => variable.value),
+      ...[...properties.values()].flat(),
+    ].map((node) => ({ node, parent: node.parent }));
     this.variablesStructure.removeUnused();
-    for (const parent of propertyParents) removeEmptyParents(parent);
+    // the rules and at-rules left empty by the removed declarations and
+    // `@property` rules are removed too, e.g. `:root { }`. A keyframe left
+    // empty, e.g. `from { }`, is kept: its `@keyframes` would be removed once
+    // empty, while its animation may be used. The `keyframes` option removes
+    // the unused animations. The rules of CSS modules left empty are kept too:
+    // CSS modules export their class names, and other rules can compose them.
+    const parents = new Set<postcss.Container | postcss.Document>();
+    const cssModules = new Map<postcss.Node, boolean>();
+    for (const { node, parent } of variableNodes) {
+      // a removed node no longer has a parent
+      if (node.parent || !parent || isKeyframe(parent)) continue;
+      if (node.type === "decl") {
+        const root = parent.root();
+        if (!cssModules.has(root)) cssModules.set(root, isCSSModule(root));
+        if (cssModules.get(root)) continue;
+      }
+      parents.add(parent);
+    }
+    for (const parent of parents) removeEmptyParents(parent);
   }
 
   /**
@@ -1584,9 +1776,18 @@ class PurgeCSS {
    * Remove unused keyframes
    */
   public removeUnusedKeyframes(): void {
+    // the names are compared without their quotes: `@keyframes "spin"` is
+    // used by `animation: spin`, and `@keyframes spin` by
+    // `animation-name: "spin"`
+    const usedAnimations = new Set(
+      [...this.usedAnimations].map(unquoteKeyframesName),
+    );
     for (const node of this.atRules.keyframes) {
+      const name = unquoteKeyframesName(node.params);
+      // the safelist is also matched with the quotes, as written in the css
       if (
-        !this.usedAnimations.has(node.params) &&
+        !usedAnimations.has(name) &&
+        !this.isKeyframesSafelisted(name) &&
         !this.isKeyframesSafelisted(node.params)
       ) {
         const parent = node.parent;
@@ -1716,6 +1917,9 @@ class PurgeCSS {
     root: PostCSSRoot,
     selectors: ExtractorResultSets,
   ): void {
+    // the ignore current annotation contains the ignore next one. The
+    // annotations are only removed during the walk, never added
+    this.hasIgnoreAnnotations = hasCommentWith(root, IGNORE_ANNOTATION_NEXT);
     // the nodes are removed once the whole tree has been walked through
     try {
       root.walk((node, index) => {

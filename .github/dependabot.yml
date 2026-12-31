@@ -22,3 +22,7 @@ updates:
   directory: "/"
   schedule:
     interval: monthly
+  ignore:
+  # version-locked to the gh-aw compiler: `gh aw compile` updates it with the
+  # rest of repo-assist.lock.yml
+  - dependency-name: "github/gh-aw-actions/*"

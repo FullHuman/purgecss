@@ -110,6 +110,8 @@ h1 {
 }
 ```
 
+In a nested rule, the comment safelists that rule. The rules around it are kept too.
+
 You can use `/* purgecss start ignore */` and `/* purgecss end ignore */` to safelist a range of rules.
 
 ```css
@@ -139,7 +141,7 @@ h6 {
 /* purgecss end ignore */
 ```
 
-When the `keyframes`, `fontFace` or `variables` options are enabled, the `@keyframes`, `@font-face` and `@property` rules safelisted by these comments are not removed, and neither are the keyframes, font faces and CSS variables used by the safelisted rules.
+When the `keyframes`, `fontFace` or `variables` options are enabled, the `@keyframes`, `@font-face` and `@property` rules safelisted by these comments are not removed, and neither are the keyframes, font faces and CSS variables used by the safelisted rules. The CSS variables declared in a safelisted rule are kept too, including the ones in its nested at-rules and rules. After `purgecss ignore` and `purgecss ignore current`, the unused selectors of the nested rules are still removed.
 
 ### Gotchas
 
