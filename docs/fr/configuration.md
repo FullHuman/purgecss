@@ -355,6 +355,8 @@ const purgecss = await new PurgeCSS().purge({
 
 Dans cet exemple, les sélecteurs tels que `button.bg-red.nonexistent-class` seront laissés dans le CSS final, même si `button` et `nonexistent-class` ne sont pas trouvés.
 
+Le nom d'un sélecteur d'attribut, sa valeur et chaque mot de sa valeur sont aussi des parties du sélecteur. Par exemple, `greedy: [/^icon-/]` conserve à la fois `[class^="icon-"]` et `[class*=" icon-"]`.
+
 - **blocklist**
 
 La blocklist bloquera les sélecteurs CSS pour qu'ils n'apparaissent pas dans le CSS final. Les sélecteurs seront supprimés même s'ils sont considérés comme utilisés par PurgeCSS.
