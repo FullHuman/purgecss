@@ -239,3 +239,49 @@ describe("blocklist option", () => {
     findInCSS(expect, ["data-v-test", ".random"], purgedCSS);
   });
 });
+
+describe("safelist option: greedy matches attribute values", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="c-card"></div>', extension: "html" }],
+      css: [
+        {
+          raw: `[class*="c-card--ghost"] { color: red; }
+[class*="c-card--ghost"]:not(.c-card--horizontal.has-media) { color: pink; }
+[class*=" c-card--space"] { color: green; }
+[class="box c-card--word"] .unused { color: green; }
+[class*="unused-value"] { color: blue; }
+[class*="not-c-card"] { color: blue; }`,
+        },
+      ],
+      safelist: {
+        greedy: [/^c-card/],
+      },
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps attribute selectors whose value matches the greedy pattern", () => {
+    findInCSS(
+      expect,
+      [
+        '[class*="c-card--ghost"] {',
+        '[class*="c-card--ghost"]:not(.c-card--horizontal.has-media)',
+      ],
+      purgedCSS,
+    );
+  });
+
+  it("keeps attribute selectors with a word of the value matching the greedy pattern", () => {
+    findInCSS(
+      expect,
+      ['[class*=" c-card--space"]', '[class="box c-card--word"] .unused'],
+      purgedCSS,
+    );
+  });
+
+  it("removes attribute selectors whose value does not match", () => {
+    notFindInCSS(expect, ["unused-value", "not-c-card"], purgedCSS);
+  });
+});
