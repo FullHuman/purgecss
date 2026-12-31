@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@fullhuman/purgecss-from-jsx": "workspace:^",
-    "acorn": "^8.19.0",
+    "acorn": "^8.19.2",
     "typescript": "^6.0.3"
   },
   "publishConfig": {

@@ -128,3 +128,163 @@ describe("ignore comment range starting in a purged media query", () => {
     expect(purgedCSS.includes(".unused")).toBe(false);
   });
 });
+
+describe("ignore comments in one of several css files", () => {
+  let purgedCSS: string[];
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [{ raw: "<div></div>", extension: "html" }],
+      css: [
+        { raw: ".unused-first { color: black; }" },
+        {
+          raw: `@media print {
+  /* purgecss ignore */
+  .ignored-next { color: black; }
+  .unused-second { color: black; }
+}
+@supports (display: grid) {
+  .ignored-current { /* purgecss ignore current */ color: black; }
+}`,
+        },
+        { raw: ".unused-third { color: black; }" },
+      ],
+    });
+    purgedCSS = resultsPurge.map((result) => result.css);
+  });
+
+  it("applies the comments of the css file that has them", () => {
+    expect(purgedCSS[1]).toContain(".ignored-next");
+    expect(purgedCSS[1]).toContain(".ignored-current");
+    expect(purgedCSS[1]).not.toContain(".unused-second");
+    expect(purgedCSS[1]).not.toContain("purgecss");
+  });
+
+  it("removes the unused selectors of the other css files", () => {
+    expect(purgedCSS[0]).toBe("");
+    expect(purgedCSS[2]).toBe("");
+  });
+});
+
+describe("ignore comments with nested variables", () => {
+  const purge = async (css: string): Promise<string> => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="used"></div>', extension: "html" }],
+      css: [{ raw: css }],
+      variables: true,
+    });
+    return result.css;
+  };
+
+  it.each([
+    ".unused { @media (width > 1px) { --kept: 1; } color: red; }",
+    ".unused { @supports (color: red) { @media print { --kept: 1; } } color: red; }",
+    ".unused { &:hover { --kept: 1; } color: red; }",
+    ".unused { .used { @media print { --kept: 1; } } color: red; }",
+    "@media print { .used { --kept: 1; } }",
+    '@media print { @property --kept { syntax: "*"; inherits: false; } .used { --kept: 1; } }',
+    "@keyframes spin { to { --kept: 1; } }",
+  ])("keeps the variables nested in the next rule: %s", async (css) => {
+    expect(await purge(`/* purgecss ignore */\n${css}`)).toBe(css);
+  });
+
+  it.each([
+    ["@media (width > 1px) { --kept: 1; }"],
+    ["&:hover { --kept: 1; }"],
+    ["@supports (color: red) { @media print { --kept: 1; } }"],
+  ])("keeps the variables nested in the current rule: %s", async (nested) => {
+    expect(
+      await purge(
+        `.unused { /* purgecss ignore current */ color: red; ${nested} }`,
+      ),
+    ).toBe(`.unused { color: red; ${nested} }`);
+  });
+
+  it("keeps the variables used by the nested ones", async () => {
+    const css =
+      ":root { --base: 1; }\n.unused { @media print { --kept: var(--base); } }";
+    expect(
+      await purge(css.replace(".unused", "/* purgecss ignore */\n.unused")),
+    ).toBe(css);
+  });
+
+  it("still removes the variables of the rules around the ignored one", async () => {
+    expect(
+      await purge(
+        ".used { @media print { --before: 1; } color: red; }\n" +
+          "/* purgecss ignore */\n.unused { @media print { --kept: 1; } }\n" +
+          ".used { @media print { --after: 1; } color: blue; }",
+      ),
+    ).toBe(
+      ".used { color: red; }\n.unused { @media print { --kept: 1; } }\n.used { color: blue; }",
+    );
+  });
+
+  it("still removes the unused selectors nested in an ignored rule", async () => {
+    expect(
+      await purge(
+        "/* purgecss ignore */\n.unused { color: red; .other { --removed: 1; } }",
+      ),
+    ).toBe(".unused { color: red }");
+  });
+});
+
+describe("ignore current comment in a nested rule", () => {
+  const COMMENT = "/* purgecss ignore current */ ";
+  const purge = async (
+    css: string,
+  ): Promise<{ css: string; rejected?: string[] }> => {
+    const [result] = await new PurgeCSS().purge({
+      content: [{ raw: '<div class="used"></div>', extension: "html" }],
+      css: [{ raw: css }],
+      variables: true,
+      rejected: true,
+    });
+    return { css: result.css, rejected: result.rejected };
+  };
+
+  it.each([
+    `.used { .kept { ${COMMENT}color: red; } }`,
+    `.around { .kept { ${COMMENT}color: red; } }`,
+    `.around { .between { .kept { ${COMMENT}color: red; } } }`,
+    `.around { @media print { .kept { ${COMMENT}color: red; } } }`,
+    `.around { .kept { ${COMMENT}--kept: 1; } }`,
+    `.around { .kept { ${COMMENT}@media print { --kept: 1; } } }`,
+    `.around { .kept-1 { ${COMMENT}color: red; } .kept-2 { ${COMMENT}color: red; } }`,
+    `@media print { .around { .kept { ${COMMENT}color: red; } } }`,
+    `.around { --kept-1: 1; @media print { --kept-2: 1; .kept { ${COMMENT}color: red; } } }`,
+    `.around { @keyframes spin { to { ${COMMENT}--kept: 1; } } }`,
+  ])("keeps the rule and the ones around it: %s", async (css) => {
+    expect(await purge(css)).toEqual({
+      css: css.replaceAll(COMMENT, ""),
+      rejected: [],
+    });
+  });
+
+  it("applies to the rule around the at-rule it is written in", async () => {
+    expect(
+      (await purge(`.kept { @media print { ${COMMENT}--kept: 1; } }`)).css,
+    ).toBe(".kept { @media print { --kept: 1; } }");
+  });
+
+  it("still removes the other unused nested rules", async () => {
+    expect(
+      await purge(
+        `.around { .unused-1 { color: red; } .kept { ${COMMENT}color: red; .unused-2 { color: red; } } }\n` +
+          ".used { .kept { color: red; } color: red; }",
+      ),
+    ).toEqual({
+      css: ".around { .kept { color: red } }\n.used { color: red; }",
+      rejected: [".unused-1", ".unused-2", ".kept"],
+    });
+  });
+
+  it("still removes the unused variables of the at-rules next to the rule", async () => {
+    expect(
+      (
+        await purge(
+          `.around { @media print { --unused: 1; } .kept { ${COMMENT}--kept: 1; } }`,
+        )
+      ).css,
+    ).toBe(".around { .kept { --kept: 1; } }");
+  });
+});

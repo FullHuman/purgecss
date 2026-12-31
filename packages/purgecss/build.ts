@@ -13,7 +13,7 @@ import { RollupOptions } from "rollup";
 const external = [
   "postcss",
   "postcss-selector-parser",
-  "glob",
+  "fast-glob",
   "path",
   "fs",
   "util",
