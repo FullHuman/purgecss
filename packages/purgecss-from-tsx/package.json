@@ -32,7 +32,7 @@
   "dependencies": {
     "@fullhuman/purgecss-from-jsx": "workspace:^",
     "acorn": "^8.19.2",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "publishConfig": {
     "access": "public",
