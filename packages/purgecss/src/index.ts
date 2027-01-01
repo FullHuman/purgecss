@@ -62,6 +62,25 @@ const asyncFs = {
 };
 
 /**
+ * Get the glob pattern of a path or glob of the `css` option. An existing path
+ * is not a glob: its characters with a meaning in a pattern are escaped, e.g.
+ * the parentheses of `(app)/style.css`, and the backslashes of a Windows path
+ * are replaced, as they would escape the next character.
+ *
+ * @param pathOrGlob - path or glob pattern
+ */
+async function getCSSPattern(pathOrGlob: string): Promise<string> {
+  try {
+    await asyncFs.access(pathOrGlob, fs.constants.F_OK);
+  } catch {
+    return pathOrGlob;
+  }
+  return fastGlob.convertPathToPattern(
+    pathOrGlob.split(path.sep).join(path.posix.sep),
+  );
+}
+
+/**
  * Maximum number of content files read at the same time, by all the PurgeCSS
  * runs of the process together
  */
@@ -1459,7 +1478,7 @@ class PurgeCSS {
     for (const option of cssOptions) {
       if (typeof option === "string") {
         processedOptions.push(
-          ...fastGlob.sync(option, {
+          ...fastGlob.sync(await getCSSPattern(option), {
             onlyFiles: true,
             ignore: this.options.skippedContentGlobs,
           }),
@@ -1467,6 +1486,10 @@ class PurgeCSS {
       } else {
         processedOptions.push(option);
       }
+    }
+    const isPath = (option: string | RawCSS) => typeof option === "string";
+    if (cssOptions.some(isPath) && !processedOptions.some(isPath)) {
+      console.warn("No files found from the passed PurgeCSS option 'css'.");
     }
 
     // unused font faces, keyframes and variables are removed once every css

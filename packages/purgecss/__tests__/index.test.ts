@@ -129,3 +129,42 @@ describe("Warn if no files are found from the option 'content'", () => {
     console.warn = originalConsoleWarn;
   });
 });
+
+describe("Warn if no files are found from the option 'css'", () => {
+  const content = [{ raw: '<div class="a">test</div>', extension: "html" }];
+  const originalConsoleWarn = console.warn;
+
+  beforeEach(() => {
+    console.warn = vi.fn();
+  });
+
+  afterEach(() => {
+    console.warn = originalConsoleWarn;
+  });
+
+  it("warns if no files are found", async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content,
+      css: ["./__tests__/not-found.css", "./__tests__/not-found/*.css"],
+    });
+    expect(resultsPurge).toEqual([]);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledWith(
+      "No files found from the passed PurgeCSS option 'css'.",
+    );
+  });
+
+  it("does not warn if files are found", async () => {
+    await new PurgeCSS().purge({
+      content,
+      css: [`${ROOT_TEST_EXAMPLES}others/remove_unused.css`],
+    });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("does not warn if only raw css, or no css, is given", async () => {
+    await new PurgeCSS().purge({ content, css: [{ raw: ".a {}" }] });
+    await new PurgeCSS().purge({ content, css: [] });
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+});
