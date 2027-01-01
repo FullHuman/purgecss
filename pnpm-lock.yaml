@@ -308,8 +308,8 @@ importers:
         specifier: workspace:^
         version: link:../purgecss
       through2:
-        specifier: ^5.0.12
-        version: 5.0.12
+        specifier: ^5.0.15
+        version: 5.0.15
       vinyl-sourcemaps-apply:
         specifier: ^0.2.1
         version: 0.2.1
@@ -5157,8 +5157,8 @@ packages:
   text-decoder@1.2.7:
     resolution: {integrity: sha512-vlLytXkeP4xvEq2otHeJfSQIRyWxo/oZGEbXrtEEF9Hnmrdly59sUbzZ/QgyWuLYHctCHxFF4tRQZNQ9k60ExQ==}
 
-  through2@5.0.12:
-    resolution: {integrity: sha512-jB27X6bxGfqls4H2nhYRw0s4SvTMUBQHGowymrXDzMDb0iJGqChY65IK1NFUnvz09zyDxZUOMarxl87Dr1nXAw==}
+  through2@5.0.15:
+    resolution: {integrity: sha512-1fX75aY5hokkp7B5MYDzwnlU/E8EIWqtBrdE7gm+F9u5BjPDUAxg+G/YZdIrya5lCCm3vMwo1XE1weUKkcUNJw==}
 
   through@2.3.8:
     resolution: {integrity: sha512-w89qg7PI8wAdvX60bMDP+bFoD5Dvhm9oLheFp5O4a2QF0cSBGsBX4qZmadPMvVqlLJBBci+WqGGOAPvcDeNSVg==}
@@ -10828,7 +10828,7 @@ snapshots:
     transitivePeerDependencies:
       - react-native-b4a
 
-  through2@5.0.12:
+  through2@5.0.15:
     dependencies:
       readable-stream: 4.8.0
 
