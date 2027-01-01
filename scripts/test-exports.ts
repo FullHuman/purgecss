@@ -15,6 +15,12 @@ export interface PackageExportCase {
   requireCode: string;
   /** expression checking the export, `mod`, at runtime */
   runtimeCheck: string;
+  /**
+   * true for a package without a default export: Node's `import` then loads it
+   * with `import * as mod`, which only has the exports that Node finds in the
+   * CommonJS build
+   */
+  namedExportsOnly?: boolean;
 }
 
 const nodeModules = path.resolve(__dirname, "../node_modules");
@@ -145,7 +151,13 @@ export function testPackageExports(spec: PackageExportCase): void {
 
     it.each([
       ["require()", "commonjs", `const mod = require("${spec.packageName}");`],
-      ["import", "module", `import mod from "${spec.packageName}";`],
+      [
+        "import",
+        "module",
+        spec.namedExportsOnly
+          ? `import * as mod from "${spec.packageName}";`
+          : `import mod from "${spec.packageName}";`,
+      ],
     ])("is loaded by Node with %s", (_, inputType, load) => {
       const output = execFileSync(
         process.execPath,
