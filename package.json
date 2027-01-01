@@ -21,7 +21,7 @@
     "@vuepress/theme-classic": "2.0.0-rc.144",
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
-    "eslint": "^10.13.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-tsdoc": "^0.5.4",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
