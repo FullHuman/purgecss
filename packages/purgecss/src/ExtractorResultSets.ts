@@ -133,6 +133,39 @@ class ExtractorResultSets {
   }
 
   /**
+   * @param word - whitespace-separated word of the attribute value, as with
+   * `[class~="active"]`, which does not match `class="inactive"`
+   * @param insensitive - whether the value is matched case-insensitively,
+   * as with the `i` flag of `[class~="active" i]`
+   */
+  hasAttrWord(word: string, insensitive = false): boolean {
+    if (word === "" || /\s/.test(word)) {
+      // [attribute~=""] and a value with whitespace never match
+      return false;
+    }
+    const wanted = insensitive ? word.toLowerCase() : word;
+    return this.someAttrValue(
+      (value) => value.split(/\s+/).includes(wanted),
+      insensitive,
+    );
+  }
+
+  /**
+   * @param prefix - the attribute value, or its start followed by a hyphen,
+   * as with `[lang|="en"]`, which matches `lang="en-US"` but not
+   * `lang="english"`
+   * @param insensitive - whether the value is matched case-insensitively,
+   * as with the `i` flag of `[lang|="en" i]`
+   */
+  hasAttrDashPrefix(prefix: string, insensitive = false): boolean {
+    const start = insensitive ? prefix.toLowerCase() : prefix;
+    return this.someAttrValue(
+      (value) => value === start || value.startsWith(`${start}-`),
+      insensitive,
+    );
+  }
+
+  /**
    * @param substr - words of the attribute value
    * @param insensitive - whether the value is matched case-insensitively,
    * as with the `i` flag of `[title*="new" i]`

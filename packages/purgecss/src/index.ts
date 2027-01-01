@@ -688,11 +688,13 @@ function isAttributeFound(
     case "$=":
       return selectors.hasAttrSuffix(attributeNode.value, insensitive);
     case "~=":
+      return selectors.hasAttrWord(attributeNode.value, insensitive);
     case "*=":
       return selectors.hasAttrSubstr(attributeNode.value, insensitive);
     case "=":
       return selectors.hasAttrValue(attributeNode.value, insensitive);
     case "|=":
+      return selectors.hasAttrDashPrefix(attributeNode.value, insensitive);
     case "^=":
       return selectors.hasAttrPrefix(attributeNode.value, insensitive);
     default:

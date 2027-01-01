@@ -217,3 +217,53 @@ describe("attribute values of several words with the HTML extractor", () => {
     expect(purgedCSS.includes('[title$="hello big"]')).toBe(false);
   });
 });
+
+describe("[attribute~=value] and [attribute|=value] match whole words", () => {
+  let purgedCSS: string;
+
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: `<div class="inactive" lang="en-US" data-status="opened" title="hello big world"></div>`,
+          extension: "html",
+        },
+      ],
+      css: [
+        {
+          raw: [
+            `[class~="active"] { color: red }`,
+            `[class~="inactive"] { color: red }`,
+            `[title~="big"] { color: red }`,
+            `[title~="bi"] { color: red }`,
+            `[lang|="en"] { color: red }`,
+            `[data-status|="open"] { color: red }`,
+            `[data-status|="opened"] { color: red }`,
+            `[class~="INACTIVE" i] { color: red }`,
+            `[lang|="EN" i] { color: red }`,
+          ].join("\n"),
+        },
+      ],
+      extractors: [{ extensions: ["html"], extractor: purgecssFromHtml }],
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("handles [attribute~=value] as a whitespace-separated word", () => {
+    expect(purgedCSS.includes('[class~="inactive"]')).toBe(true);
+    expect(purgedCSS.includes('[title~="big"]')).toBe(true);
+    // "inactive" contains "active", and "big" contains "bi", but neither
+    // selector matches in a browser
+    expect(purgedCSS.includes('[class~="active"]')).toBe(false);
+    expect(purgedCSS.includes('[title~="bi"]')).toBe(false);
+    expect(purgedCSS.includes('[class~="INACTIVE" i]')).toBe(true);
+  });
+
+  it("handles [attribute|=value] as the value or a hyphen-prefixed value", () => {
+    expect(purgedCSS.includes('[lang|="en"]')).toBe(true);
+    expect(purgedCSS.includes('[data-status|="opened"]')).toBe(true);
+    // "opened" starts with "open", but not with "open-"
+    expect(purgedCSS.includes('[data-status|="open"]')).toBe(false);
+    expect(purgedCSS.includes('[lang|="EN" i]')).toBe(true);
+  });
+});
