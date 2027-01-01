@@ -81,3 +81,36 @@ describe("gulp-purgecss with a stream that has ended", () => {
     myGulpPurgecss.write(new File({ contents }));
   });
 });
+
+describe("gulp-purgecss with stream and the rejected option", () => {
+  function purgeRejected(css: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const contents = new PassThrough();
+      contents.end(Buffer.from(css));
+      const myGulpPurgecss = gulpPurgecss({
+        content: ["./__tests__/test.html"],
+        rejected: true,
+      });
+
+      myGulpPurgecss.once("error", reject);
+      myGulpPurgecss.once("data", (file: File.StreamFile) => {
+        file.contents.pipe(
+          es.wait((_err: unknown, data: Buffer) => resolve(data.toString())),
+        );
+      });
+      myGulpPurgecss.write(new File({ contents }));
+    });
+  }
+
+  it("returns the rejected selectors instead of the purified css", async () => {
+    await expect(
+      purgeRejected(
+        ".unused { color: blue; } .used { color: red; } .also-unused { color: green; }",
+      ),
+    ).resolves.toBe(".unused {}\n.also-unused {}");
+  });
+
+  it("returns an empty stream when no selector is rejected", async () => {
+    await expect(purgeRejected(".used { color: red; }")).resolves.toBe("");
+  });
+});

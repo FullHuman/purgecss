@@ -132,7 +132,9 @@ export type ComplexSafelist = {
    *
    * In this example, selectors such as `button.bg-red.nonexistent-class`
    * will be left in the final CSS, even if `button` and `nonexistent-class`
-   * are not found.
+   * are not found. The name of an attribute selector, its value and each word
+   * of its value are parts of the selector as well: `[class*="bg-red"]` is
+   * also left.
    *
    */
   greedy?: StringRegExpArray;
