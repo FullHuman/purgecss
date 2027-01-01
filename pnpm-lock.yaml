@@ -208,8 +208,8 @@ importers:
         specifier: ^7.61.0
         version: 7.61.0(@types/node@26.6.6)
       '@rollup/plugin-json':
-        specifier: ^6.1.0
-        version: 6.1.0(rollup@4.71.1)
+        specifier: ^6.2.0
+        version: 6.2.0(rollup@4.71.1)
       '@rollup/plugin-typescript':
         specifier: ^12.3.0
         version: 12.3.0(rollup@4.71.1)(tslib@2.8.1)(typescript@6.0.3)
@@ -1603,11 +1603,11 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@rollup/plugin-json@6.1.0':
-    resolution: {integrity: sha512-EGI2te5ENk1coGeADSIwZ7G2Q8CJS2sF120T7jLw4xFw9n7wIOXHo+kIYRAoVpJAN+kmqZSoO3Fp4JtoNF4ReA==}
+  '@rollup/plugin-json@6.2.0':
+    resolution: {integrity: sha512-ymyK4zCru6N7F2rbdjb6EbI0IcaF747OjYfT31zCsPMtBjMTTQ+HkYeepKIHWz+7QO+/pj8eWujfQoLMVIADVA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -6781,7 +6781,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@rollup/plugin-json@6.1.0(rollup@4.71.1)':
+  '@rollup/plugin-json@6.2.0(rollup@4.71.1)':
     dependencies:
       '@rollup/pluginutils': 5.6.1(rollup@4.71.1)
     optionalDependencies:
