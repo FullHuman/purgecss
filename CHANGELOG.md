@@ -1,3 +1,18 @@
+# [9.2.0](https://github.com/FullHuman/purgecss/compare/v9.1.0...v9.2.0)
+
+This release keeps more of the CSS that is used, removes more of what is left empty, and makes the HTML, Pug and JSX extractors find selectors they missed. See the package changelogs for the details, e.g. [purgecss](packages/purgecss/CHANGELOG.md), [purgecss-from-html](packages/purgecss-from-html/CHANGELOG.md), [purgecss-from-pug](packages/purgecss-from-pug/CHANGELOG.md) and [purgecss-webpack-plugin](packages/purgecss-webpack-plugin/CHANGELOG.md).
+
+### Highlights
+
+- **Used CSS kept.** Type selectors and attribute names are matched in any case, as browsers do in HTML, and so are attribute values with the `i` flag. With the `fontFace`, `keyframes` and `variables` options, PurgeCSS keeps what is used by the `font` shorthand, `-webkit-animation`, keyframes names written as strings, property names and `var()` written in another case and the declarations directly inside a nested at-rule, as well as the variables used by the variables of `safelist.variables`.
+- **Ignore comments.** `/* purgecss ignore current */` applies to the nested rule it is written in instead of the outermost rule, and with the `variables` option the CSS variables declared at any depth in a rule kept by an ignore comment are kept.
+- **Less empty CSS left.** The rules and at-rules left empty by the removal of unused variables, `@keyframes`, `@font-face` and `@property` rules are removed, e.g. `:root { }`. Named `@layer` blocks left empty are kept, as they set the order of the cascade layers.
+- **Extractors.** `purgecss-from-html` extracts the selectors of more of a document, such as templates, SVG, MathML, `<noscript>`, `srcdoc` and HTML templates in scripts, and keeps attribute selectors that match a value of several words. `purgecss-from-pug` reads class arrays and objects, `&attributes`, the strings of code and the HTML written in a template. `purgecss-from-jsx` and `purgecss-from-tsx` parse files with `import` and `export` statements and keep attribute selectors and the classes of the `class` attribute.
+- **Faster purging.** Without the `rejected` and `rejectedCss` options, purging Tailwind CSS 2 is about 8% faster, and walking through a large stylesheet without ignore comments is about 10% faster.
+- **Integrations.** The ES module build of `purgecss` resolves globs again. The CLI creates the missing folders of an `--output` file, and fails with a clear error instead of writing a file named `undefined`. gulp-purgecss ends its stream in stream mode with gulp 5, and warns when `content` matches no file. purgecss-webpack-plugin keys `purgedStats` by the final names of the assets, and purges the assets with more than one `?` in their name.
+
+`purgecss-from-html` has a minor version change: its results are now unique and in a fixed order, and IDs and attribute values are returned whole instead of split into words. Code that calls it directly may need to be updated, and a rule that was only kept because a word of an attribute value matched it can now be removed.
+
 # [9.1.0](https://github.com/FullHuman/purgecss/compare/v9.0.0...v9.1.0)
 
 PurgeCSS and its plugins now work with the bundlers in use today: Vite 8 and Rolldown, Next.js 16 with Turbopack, Rspack 1 and 2, webpack 5 and Parcel. See the package changelogs for the details, e.g. [purgecss](packages/purgecss/CHANGELOG.md), [@fullhuman/postcss-purgecss](packages/postcss-purgecss/CHANGELOG.md), [purgecss-webpack-plugin](packages/purgecss-webpack-plugin/CHANGELOG.md) and [rollup-plugin-purgecss](packages/rollup-plugin-purgecss/CHANGELOG.md).

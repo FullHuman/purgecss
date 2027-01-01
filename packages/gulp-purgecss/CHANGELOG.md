@@ -1,5 +1,29 @@
 # gulp-purgecss
 
+## 9.2.0
+
+### Patch Changes
+
+- 58d8735: Warn when no file matches the `content` option with buffered files (gulp's default), as with streamed files and the other PurgeCSS integrations. The plugin resolved the globs itself and passed PurgeCSS an empty list, so a wrong path silently removed every selector without the `No files found from the passed PurgeCSS option 'content'.` warning. The `content` globs and `skippedContentGlobs` are now resolved by PurgeCSS in both modes.
+- bfb774e: Fix stream mode with gulp 5 (`gulp.src(glob, { buffer: false })`). The purged CSS was written, but its stream never ended, so `gulp.dest` never finished and gulp reported "The following tasks did not complete". The plugin piped the contents it had already read into the purged stream, and the streamx streams of gulp 5 do not end the destination when they are piped after they have ended.
+- Updated dependencies [bb27dc5]
+- Updated dependencies [c36a02a]
+- Updated dependencies [72b1697]
+- Updated dependencies [0b2df23]
+- Updated dependencies [346672b]
+- Updated dependencies [346672b]
+- Updated dependencies [9468914]
+- Updated dependencies [14e2102]
+- Updated dependencies [9fa1fbd]
+- Updated dependencies [79351fa]
+- Updated dependencies [84da309]
+- Updated dependencies [fa1fa37]
+- Updated dependencies [2cbb236]
+- Updated dependencies [da151b7]
+- Updated dependencies [ee99627]
+- Updated dependencies [eefd746]
+  - purgecss@9.2.0
+
 ## 9.1.0
 
 ### Patch Changes

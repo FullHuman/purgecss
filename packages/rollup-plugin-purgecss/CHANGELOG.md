@@ -1,5 +1,27 @@
 # rollup-plugin-purgecss
 
+## 9.2.0
+
+### Patch Changes
+
+- Updated dependencies [bb27dc5]
+- Updated dependencies [c36a02a]
+- Updated dependencies [72b1697]
+- Updated dependencies [0b2df23]
+- Updated dependencies [346672b]
+- Updated dependencies [346672b]
+- Updated dependencies [9468914]
+- Updated dependencies [14e2102]
+- Updated dependencies [9fa1fbd]
+- Updated dependencies [79351fa]
+- Updated dependencies [84da309]
+- Updated dependencies [fa1fa37]
+- Updated dependencies [2cbb236]
+- Updated dependencies [da151b7]
+- Updated dependencies [ee99627]
+- Updated dependencies [eefd746]
+  - purgecss@9.2.0
+
 ## 9.1.0
 
 ### Minor Changes
