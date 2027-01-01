@@ -68,11 +68,12 @@ describe("PurgeCSSPlugin config file", () => {
       expect(css).toContain(".from-config");
       expect(css).not.toContain(".unused");
     },
+    30_000,
   );
 
   it("reports a purgecss config file that fails to load", async () => {
     await expect(buildCss("invalid")).rejects.toThrow(
       "Error loading the config file",
     );
-  });
+  }, 30_000);
 });

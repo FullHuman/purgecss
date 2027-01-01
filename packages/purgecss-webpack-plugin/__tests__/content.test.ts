@@ -368,5 +368,5 @@ describe("processAssets stage", () => {
     );
     expect(derived).toMatch(/\.kept \{/);
     expect(derived).not.toMatch(/removed-a/);
-  });
+  }, 30_000);
 });

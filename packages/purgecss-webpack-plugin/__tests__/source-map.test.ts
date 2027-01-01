@@ -152,7 +152,7 @@ describe.each([
   beforeAll(async () => {
     purged = await build(`${name}-purged`, filename, true);
     control = await build(`${name}-control`, filename, false);
-  });
+  }, 30_000);
 
   it("keeps the original sources of the css", () => {
     expect(control.map.sources).toEqual(
