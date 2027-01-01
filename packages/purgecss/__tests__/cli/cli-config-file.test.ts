@@ -103,8 +103,8 @@ describe("PurgeCSS CLI config file loading", () => {
     });
   });
 
-  // Uses the built CLI: ts-jest compiles `import()` to `require()`, which takes
-  // any file path. Node's `import()` takes a URL, so a Windows drive letter or
+  // Uses the built CLI: Vitest replaces `import()` with its own, which takes any
+  // file path. Node's `import()` takes a URL, so a Windows drive letter or
   // a `#` in a folder name made the config file fail to load.
   describe("built CLI", () => {
     const binPath = path.join(__dirname, "../../bin/purgecss.js");

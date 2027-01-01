@@ -1,25 +1,24 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "declaration": true,
-    "sourceMap": true,
-    "target": "es2019",
-    "module": "esnext",
-    "moduleResolution": "node",
-    "ignoreDeprecations": "6.0",
-    "strict": true,
-    "allowJs": false,
-    "noUnusedLocals": true,
-    "experimentalDecorators": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "removeComments": false,
-    "lib": ["esnext", "dom"],
-    "types": ["jest"],
-    "rootDir": "."
-  },
-  "ts-node": {
-    "compilerOptions": {
-      "module": "CommonJS"
+    "noEmit": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "purgecss": ["./packages/purgecss/src"],
+      "purgecss-from-html": ["./packages/purgecss-from-html/src"],
+      "@fullhuman/purgecss-from-jsx": ["./packages/purgecss-from-jsx/src"]
     }
-  }
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/__tests__",
+    "packages/*/*.ts",
+    "packages/*/*.mts",
+    "scripts",
+    "types",
+    "*.mts"
+  ]
 }

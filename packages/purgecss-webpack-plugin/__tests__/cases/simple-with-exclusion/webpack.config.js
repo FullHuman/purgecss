@@ -1,7 +1,7 @@
-const path = require("path");
-const glob = require("fast-glob");
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const { PurgeCSSPlugin } = require("../../../src/");
+import path from "path";
+import glob from "fast-glob";
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import { PurgeCSSPlugin } from "../../../src/";
 
 const customExtractor = (content) => content.match(/[A-z0-9-:/]+/g) || [];
 
@@ -9,7 +9,7 @@ const PATHS = {
   src: path.join(__dirname, "src"),
 };
 
-module.exports = {
+export default {
   mode: "development",
   devtool: false,
   entry: {

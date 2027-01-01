@@ -1,7 +1,7 @@
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const { PurgeCSSPlugin } = require("../../../src/");
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import { PurgeCSSPlugin } from "../../../src/";
 
-module.exports = {
+export default {
   mode: "development",
   devtool: "source-map",
   optimization: {

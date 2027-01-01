@@ -1,25 +1,16 @@
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+import { rspack } from "@rspack/core";
+import { PurgeCSSPlugin } from "../../src";
+
 /**
- * Build the content fixture with Rspack in watch mode, change the content
- * file once built and print the purged CSS of both builds as JSON, in its
- * own process: @rspack/core is an ES module, which Jest only loads on
- * Node.js 24.9 and above.
+ * Builds the content fixture with Rspack in watch mode, and changes the content
+ * file once built
  *
- * Usage: node watch.cjs
+ * @returns the purged CSS of both builds
  */
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-
-require("ts-node").register({
-  transpileOnly: true,
-  project: path.resolve(__dirname, "..", "..", "tsconfig.json"),
-  compilerOptions: { module: "commonjs" },
-});
-
-const { rspack } = require("@rspack/core");
-const { PurgeCSSPlugin } = require("../../src");
-
-(async () => {
+export async function watchWithRspack(): Promise<string[]> {
   const contentDirectory = await fs.promises.mkdtemp(
     path.join(os.tmpdir(), "purgecss-webpack-plugin-rspack-watch-"),
   );
@@ -43,20 +34,21 @@ const { PurgeCSSPlugin } = require("../../src");
     },
     plugins: [
       new rspack.CssExtractRspackPlugin(),
-      new PurgeCSSPlugin({ paths: [contentFile] }),
+      // the types of the plugin are the ones of webpack
+      new PurgeCSSPlugin({ paths: [contentFile] }) as never,
     ],
   });
 
-  const builds = [];
-  await new Promise((resolve, reject) => {
+  const builds: string[] = [];
+  await new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(
       () => reject(new Error(`${builds.length} build(s) in 20 s`)),
       20_000,
     );
     const watching = compiler.watch({ aggregateTimeout: 50 }, (err, stats) => {
-      if (err || stats.hasErrors()) {
+      if (err || !stats || stats.hasErrors()) {
         clearTimeout(timeout);
-        watching.close(() => reject(err ?? new Error(stats.toString())));
+        watching.close(() => reject(err ?? new Error(String(stats))));
         return;
       }
       builds.push(
@@ -72,8 +64,5 @@ const { PurgeCSSPlugin } = require("../../src");
     });
   });
   await fs.promises.rm(contentDirectory, { recursive: true, force: true });
-  process.stdout.write(JSON.stringify(builds));
-})().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+  return builds;
+}

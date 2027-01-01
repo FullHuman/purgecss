@@ -7,6 +7,12 @@ updates:
   open-pull-requests-limit: 10
   reviewers:
   - Ffloriel
+  groups:
+    # must have the same version: @vitest/coverage-v8 pins its vitest peer
+    vitest:
+      patterns:
+      - vitest
+      - "@vitest/*"
   ignore:
   - dependency-name: commander
     versions:
@@ -19,7 +25,7 @@ updates:
     versions:
     - 4.14.1
   # TypeScript 7 no longer exports the JS compiler API from "typescript". ts-node,
-  # ts-jest, @rollup/plugin-typescript, typescript-eslint and purgecss-from-tsx use it.
+  # @rollup/plugin-typescript, typescript-eslint and purgecss-from-tsx use it.
   # Remove once all of these work with TypeScript 7.
   - dependency-name: typescript
     versions:

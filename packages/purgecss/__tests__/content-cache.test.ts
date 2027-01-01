@@ -9,6 +9,7 @@ import {
   UserDefinedOptions,
 } from "../src/index";
 import ExtractorResultSets from "../src/ExtractorResultSets";
+import type { Mock } from "vitest";
 
 const CSS = ".alpha {} .beta {} .gamma {} .delta {}";
 
@@ -27,7 +28,7 @@ async function purgeWithCache(
 
 describe("content cache", () => {
   let testDir: string;
-  let extractor: jest.Mock<ExtractorResult, [string]>;
+  let extractor: Mock<(content: string) => ExtractorResult>;
   let options: UserDefinedOptions;
 
   // whole seconds, so that the times are stored exactly
@@ -55,11 +56,11 @@ describe("content cache", () => {
 
   beforeEach(() => {
     clockOffset = 10_000;
-    jest.spyOn(Date, "now").mockImplementation(() => realNow() + clockOffset);
+    vi.spyOn(Date, "now").mockImplementation(() => realNow() + clockOffset);
     testDir = fs.mkdtempSync(path.join(os.tmpdir(), "purgecss-cache-"));
     writeContent("a.html", '<div class="alpha"></div>');
     writeContent("b.html", '<div class="beta"></div>');
-    extractor = jest.fn(
+    extractor = vi.fn(
       (content: string) => content.match(/[A-Za-z0-9_-]+/g) || [],
     );
     options = {
@@ -70,7 +71,7 @@ describe("content cache", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     fs.rmSync(testDir, { recursive: true, force: true });
   });
 
@@ -220,10 +221,10 @@ describe("content cache", () => {
     const contentCache = new ContentCache();
     // shared while being extracted even when modified just before
     writeContent("a.html", '<div class="alpha"></div>', new Date(Date.now()));
-    const get = jest.spyOn(contentCache, "get");
+    const get = vi.spyOn(contentCache, "get");
     let release: () => void = () => undefined;
     const released = new Promise<void>((resolve) => (release = resolve));
-    const slowExtractor = jest.fn(async (content: string) => {
+    const slowExtractor = vi.fn(async (content: string) => {
       await released;
       return content.match(/[A-Za-z0-9_-]+/g) || [];
     });
@@ -268,7 +269,7 @@ describe("content cache", () => {
   it("extracts again a file when its extractor changed", async () => {
     const contentCache = new ContentCache();
     await purgeWithCache(contentCache, options);
-    const otherExtractor: ExtractorFunction = jest.fn(() => ["gamma"]);
+    const otherExtractor: ExtractorFunction = vi.fn(() => ["gamma"]);
 
     const css = await purgeWithCache(contentCache, {
       ...options,
@@ -399,7 +400,7 @@ describe("content files read in parallel", () => {
     const files = Array.from({ length: 100 }, (_, i) =>
       path.join(testDir, `page-${i}.html`),
     );
-    const merge = jest.spyOn(ExtractorResultSets.prototype, "merge");
+    const merge = vi.spyOn(ExtractorResultSets.prototype, "merge");
     const mergedFiles = (): number =>
       merge.mock.calls.filter(([that]) => that instanceof ExtractorResultSets)
         .length;
@@ -455,7 +456,7 @@ describe("content files read in parallel", () => {
   });
 
   it("rejects when the extraction of a content file fails", async () => {
-    const extractor = jest.fn(() => {
+    const extractor = vi.fn(() => {
       throw new Error("extractor error");
     });
     await expect(
@@ -474,7 +475,7 @@ describe("content files read in parallel", () => {
       path.join(testDir, `page-${i}.html`),
     );
     // the first file is slow to fail, the others fail right away
-    const extractor = jest.fn(async (content: string) => {
+    const extractor = vi.fn(async (content: string) => {
       const index = Number(/used-(\d+)/.exec(content)![1]);
       if (index === 1) {
         await new Promise((resolve) => setTimeout(resolve, 50));

@@ -189,7 +189,7 @@ describe("Purgecss postcss plugin dependency messages", () => {
   ])(
     "adds a dependency message for the static paths of the braces of %s",
     async (glob, expected) => {
-      const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       const messages = await run([glob]);
       warn.mockRestore();
       const sortKey = (message: postcss.Message): string =>
@@ -233,7 +233,7 @@ describe("Purgecss postcss plugin dependency messages", () => {
     });
 
     it("adds the messages of the paths outside the working directory", async () => {
-      const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       const messages = await run([
         `${outside}/**/*.js`,
         `${outside}/shared.js`,
@@ -252,7 +252,7 @@ describe("Purgecss postcss plugin dependency messages", () => {
       async (value) => {
         // Turbopack stops with an error for a path outside its root
         process.env.TURBOPACK = value;
-        const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
         const messages = await run([
           `${outside}/**/*.js`,
           `${outside}/shared.js`,
@@ -334,7 +334,7 @@ describe("Purgecss postcss plugin dependency messages", () => {
   });
 
   it("adds a missing-dependency message for a content file not created yet", async () => {
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await run(["not-created-yet.html"])).toEqual([
       {
         type: "missing-dependency",
@@ -427,7 +427,7 @@ describe("Purgecss postcss plugin dependency messages under Turbopack", () => {
   ): Promise<postcss.Message[]> {
     process.chdir(dir);
     process.env.TURBOPACK = "1";
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const result = await postcss([purgeCSSPlugin(options)]).process(
         ".a{color:red}",

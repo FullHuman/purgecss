@@ -6,16 +6,17 @@
   "configurations": [
     {
       "type": "node",
-      "name": "vscode-jest-tests",
+      "name": "vscode-vitest-tests",
       "request": "launch",
       "args": [
-        "--runInBand"
+        "run",
+        "--no-file-parallelism"
       ],
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/packages/purgecss",
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
       "disableOptimisticBPs": true,
-      "program": "${workspaceFolder}/node_modules/jest/bin/jest"
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs"
     }
   ]
 }

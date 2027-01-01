@@ -32,7 +32,7 @@ export default [...compat.extends(
 
     languageOptions: {
         globals: {
-            ...globals.jest,
+            ...globals.vitest,
             ...globals.node,
         },
 

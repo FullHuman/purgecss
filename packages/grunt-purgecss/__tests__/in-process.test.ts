@@ -3,10 +3,11 @@ import * as os from "os";
 import * as path from "path";
 import grunt from "grunt";
 import gruntPurgeCSS from "../src/index";
+import type { MockInstance } from "vitest";
 
 // `index.test.ts` runs the built `tasks/purgecss.js` in a child process, which
-// jest cannot instrument. These tests register the task from `src/` and run it
-// with grunt inside the jest process, so that the source is covered.
+// the coverage does not see. These tests register the task from `src/` and run it
+// with grunt inside the process of the tests, so that the source is covered.
 
 // `grunt.tasks` and `grunt.log.muted` are missing from `@types/grunt`
 type GruntLib = IGrunt & {
@@ -35,13 +36,13 @@ function expected(file: string): string {
 }
 
 describe("Purgecss grunt plugin, task loaded from src", () => {
-  // `index.test.ts` empties `__tests__/tmp` when it ends and jest can run both
+  // `index.test.ts` empties `__tests__/tmp` when it ends and Vitest can run both
   // files at the same time, so the files of these tests go somewhere else
   let tmp: string;
-  let failWarn: jest.SpyInstance;
-  let logError: jest.SpyInstance;
-  let logWarn: jest.SpyInstance;
-  let fileWrite: jest.SpyInstance;
+  let failWarn: MockInstance;
+  let logError: MockInstance;
+  let logWarn: MockInstance;
+  let fileWrite: MockInstance;
 
   function dest(file: string): string {
     return path.join(tmp, file);
@@ -88,16 +89,14 @@ describe("Purgecss grunt plugin, task loaded from src", () => {
   beforeEach(() => {
     gruntLib.log.muted = true;
     // grunt exits the process on a warning, unless it runs with --force
-    failWarn = jest
-      .spyOn(grunt.fail, "warn")
-      .mockImplementation(() => undefined);
-    logError = jest.spyOn(grunt.log, "error");
-    logWarn = jest.spyOn(grunt.log, "warn");
-    fileWrite = jest.spyOn(grunt.file, "write");
+    failWarn = vi.spyOn(grunt.fail, "warn").mockImplementation(() => undefined);
+    logError = vi.spyOn(grunt.log, "error");
+    logWarn = vi.spyOn(grunt.log, "warn");
+    fileWrite = vi.spyOn(grunt.file, "write");
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     gruntLib.log.muted = false;
   });
 
