@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import Module, { createRequire } from "module";
+import { createRequire } from "module";
 import * as path from "path";
 import { rspack, type Configuration, type Stats } from "@rspack/core";
 import { PurgeCSSPlugin } from "../../src";
@@ -25,26 +25,6 @@ export interface Build {
    * are written to `purged-stats.json`
    */
   rejected?: boolean;
-}
-
-/**
- * Makes `require("webpack")` fail, as in a project with Rspack only: the built
- * plugin must only use what Rspack provides. The test mocks `webpack` for the
- * source of the plugin, which Vitest loads.
- */
-function hideWebpack(): void {
-  const loader = Module as unknown as {
-    _resolveFilename(request: string, ...args: unknown[]): string;
-  };
-  const resolveFilename = loader._resolveFilename;
-  loader._resolveFilename = function (request, ...args) {
-    if (request === "webpack" || request.startsWith("webpack/")) {
-      throw Object.assign(new Error(`Cannot find module '${request}'`), {
-        code: "MODULE_NOT_FOUND",
-      });
-    }
-    return resolveFilename.call(this, request, ...args);
-  };
 }
 
 function getPlugin({ css, plugin, rejected }: Build) {
@@ -112,7 +92,6 @@ function run(config: Configuration): Promise<Stats> {
 
 /** Builds the CSS modules fixture with Rspack, in `js/rspack-<name>` */
 export async function buildWithRspack(builds: Build[]): Promise<void> {
-  hideWebpack();
   for (const build of builds) {
     const plugin = getPlugin(build);
     const stats = await run(getConfig(build, plugin));

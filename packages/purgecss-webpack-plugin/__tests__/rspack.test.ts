@@ -3,7 +3,28 @@ import * as path from "path";
 import { buildWithRspack, type Build } from "./rspack/build";
 import { watchWithRspack } from "./rspack/watch";
 
-// the plugin must only use what Rspack provides
+// The plugin must only use what Rspack provides: `webpack` cannot be resolved,
+// as in a project with Rspack only. Node loads the built plugin and the
+// dependencies, before which this must run, and Vitest the source of the plugin.
+const showWebpack = await vi.hoisted(async () => {
+  const { default: Module } = await import("module");
+  const loader = Module as unknown as {
+    _resolveFilename(request: string, ...args: unknown[]): string;
+  };
+  const resolveFilename = loader._resolveFilename;
+  loader._resolveFilename = function (request, ...args) {
+    if (request === "webpack" || request.startsWith("webpack/")) {
+      throw Object.assign(new Error(`Cannot find module '${request}'`), {
+        code: "MODULE_NOT_FOUND",
+      });
+    }
+    return resolveFilename.call(this, request, ...args);
+  };
+  return () => {
+    loader._resolveFilename = resolveFilename;
+  };
+});
+afterAll(showWebpack);
 vi.mock("webpack", () => {
   throw new Error("webpack is not installed in a project with Rspack");
 });

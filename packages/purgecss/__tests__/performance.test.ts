@@ -21,7 +21,7 @@ describe("performance", () => {
         results.forEach((result) => expect(typeof result.css).toBe("string"));
         console.log("performance test took", Date.now() - start, "ms");
       });
-  });
+  }, 5_000);
 
   it("should not suffer from css variables redefined in many rules", async () => {
     // every rule redefines `--x`, which depends on `--y`, also redefined.
