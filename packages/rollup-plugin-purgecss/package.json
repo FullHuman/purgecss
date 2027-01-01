@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "rolldown": "1.6.0",
-    "rollup": "^4.71.1",
+    "rollup": "^5.2.1",
     "vite": "8.4.4"
   },
   "peerDependencies": {
