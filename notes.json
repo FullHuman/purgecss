@@ -67,27 +67,27 @@
   "checks": [
     {
       "area": "docs",
-      "checked_at": "2026-12-27",
-      "result": "12-27: no docs PR. Vue CLI NODE_ENV=production note still on hold (Vue CLI maintenance mode, no reports). grunt README says Grunt ~0.4.5 but tests use 1.6.3 (unverified, left).",
-      "follow_up": "All plugin docs, CLI, API, guides checked. Revisit only on new features or user reports."
+      "checked_at": "2027-01-01",
+      "result": "01-01: docs:build OK after theme-classic (#1691): 51 pages, no dead-link warnings. No stale Jest refs after #1703. Gap: CONTRIBUTING PR checklist and PR template omit pnpm run typecheck (CI runs it, Vitest does not typecheck).",
+      "follow_up": "Candidate basics PR: add typecheck to CONTRIBUTING step 5 + PR template checkbox. Vue CLI NODE_ENV note on hold. Site description omits Rollup (trivial, skip)."
     },
     {
       "area": "build",
       "checked_at": "2027-01-01",
-      "result": "01-01: every lib/*.esm.js loads and runs in Node (syntax detection): extractors, gulp, postcss, rollup, webpack OK. gulp/rollup/webpack d.ts import postcss (sourceMap type) without depending on it: works when hoisted, strict layouts unverified (Future Work).",
-      "follow_up": "#1263 ESM types still maintainer-owned. No exports/type field in package.json: maintainer decision."
+      "result": "01-01 pm: build OK on 041894d. API Extractor ae-wrong-input-file-type warning (purgecss/src/constants.ts) is pre-existing: plugin tsconfigs include ../purgecss/src/*; generated d.ts fine.",
+      "follow_up": "#1263 ESM types still maintainer-owned. No exports/type field in package.json: maintainer decision. gulp/rollup/webpack d.ts import postcss without depending on it (Future Work)."
     },
     {
       "area": "performance",
-      "checked_at": "2026-12-27",
-      "result": "12-27: re-checked code merged since 12-02 (#1615/#1619/#1623/#1642/#1663/#1664): ignore-current walk gated by hasIgnoreAnnotations, same cost as before; emptied-rule removal linear. Nothing measurable.",
-      "follow_up": "No perf PR candidates left; revisit only after new code or a reported slow case."
+      "checked_at": "2027-01-01",
+      "result": "01-01: profiled performance.test workload on built lib: postcss parse/tokenize, selector parser and GC dominate. postcss-selector-parser Attribute ctor makes 2 util.deprecate wrappers per attribute node (~3% self, upstream). #1659 flatMap only runs with greedy.",
+      "follow_up": "No perf PR candidates; #1599 (HTML extractor) was closed by maintainer, do not redo. Revisit only after new code or a reported slow case."
     },
     {
       "area": "tests",
       "checked_at": "2027-01-01",
-      "result": "01-01: main 919 tests, Build/Test green after #1675. #1647 exports tests only had default-export pkgs: PR branch repo-assist/test-named-exports-2027-01-01 adds purgecss/webpack (+webpack/rspack Configuration)/pug, helper flag namedExportsOnly. 3 mutations caught, 943 tests.",
-      "follow_up": "spawnSync tsc tests cannot hit Jest timeout (sync). Flaky candidate: content.test.ts missing-file watch test, fix only if it recurs. Remaining coverage gaps (forwarding methods, Vite child process, defensive branches) not worth tests."
+      "result": "01-01 pm: main 041894d runs Vitest (#1703): 919 tests, typecheck covers tests (vitest/globals). #1677 adds exports tests (purgecss 445, pug 77, webpack 111 when merged).",
+      "follow_up": "Flaky candidate: webpack content.test.ts missing-file watch test, fix only if it recurs. Remaining coverage gaps (forwarding methods, Vite child process, defensive branches) not worth tests."
     },
     {
       "area": "code",
@@ -98,8 +98,8 @@
     {
       "area": "dependencies",
       "checked_at": "2027-01-01",
-      "result": "01-01: main audit 16 (3 high). Dependabot closed #1672 as no longer updatable but lockfile still minimatch 11.0.10. PR branch repo-assist/eng-minimatch-2027-01-01 (pnpm update -r --depth Infinity minimatch, lockfile only, +brace-expansion 5.1.6) -> 10 (3 high).",
-      "follow_up": "Major-only (monthly Define goal): glob 10.5.0 (test-exclude) + 14.0.9 (#1661 override) need 15.0.14; Dependabot glob update failed 01-01 run 53090672404. domutils 4/parse5 8 via cheerio. protected-files = request-review."
+      "result": "01-01 pm: main 041894d audit 13 (3 high). #1703 removed Jest, so glob advisories are gone. #1678 conflicts (lockfile) -> new draft PR branch repo-assist/eng-minimatch-refresh-2027-01-01 (lockfile only, nonrecursive-glob-match 1.1.15) -> 7, all domutils/parse5 via cheerio.",
+      "follow_up": "domutils 4/parse5 8 via cheerio (VuePress): maintainer accepted in #1661, no monthly item. Peer lag: rollup 5 vs @rollup/plugin-typescript 12.3, sass-embedded 2 vs vite/theme-classic, TS6 vs ts-eslint 8.56 (tsdoc): builds fine."
     },
     {
       "area": "release",
@@ -110,14 +110,14 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2027-01-01",
-      "result": "01-01: main dd30714 (#1669/#1675/#1676 merged, #1672 closed by Dependabot). 5 RA PRs (#1662/#1666/#1667/#1668/#1670) merge clean, no human comments. +2 PRs this run -> 7 open.",
-      "follow_up": "Build/Test does not run on RA PRs: verify via local worktree. Run tests with pnpm -r --workspace-concurrency=1. push_to_pull_request_branch: repo + exact head ref (has hash suffix). Never merge main into PR branches."
+      "result": "01-01 pm: main 041894d. #1677/#1670/#1668/#1666/#1662 each merged locally with main: build, typecheck, tests pass under Vitest. #1667 merges clean. #1678 conflicts (lockfile) -> superseded by new minimatch PR. 8 RA PRs open.",
+      "follow_up": "Build/Test does not run on RA PRs: verify via local worktree merge. push_to_pull_request_branch: repo + exact head ref (hash suffix). Never merge main into PR branches (squashed merge would show main in the diff)."
     },
     {
       "area": "ci",
       "checked_at": "2027-01-01",
-      "result": "01-01: main Build/Test run 53091149686 (#1669) passes on all Node versions after #1675. #1674 fork run still awaits maintainer approval.",
-      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm. Keep env+PATH for pnpm and git commit (husky). Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/** (coverage/ adds warnings)."
+      "result": "01-01 pm: Build/Test now runs build, lint, typecheck, vitest --coverage on Node 22/24/26. Community #1674/#1704 fork runs await approval.",
+      "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm. No git identity: git -c user.name/-c user.email. Remove worktrees and checkout branch in main checkout before create_pull_request."
     },
     {
       "area": "qa",
@@ -209,12 +209,12 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 01-01 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (conflicts). #1593 close suggested."
+      "note": "All open issues addressed/deferred; no human issue activity as of 01-01 20h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (conflicts, now also jest.config.ts deleted). #1593 close suggested."
     },
     {
       "task": 6,
       "item": "pr-1667",
-      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Missing changesets of merged #1659/#1647/#1671 (main has 34, PR consumed 31) and open RA fixes: regenerate only if maintainer asks."
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e), merges clean. Consumes 31 changesets; main has 34 (+#1659/#1647/#1671) plus open RA fixes: regenerate only if maintainer asks."
     },
     {
       "task": 6,
@@ -234,17 +234,27 @@
     {
       "task": 2,
       "item": "pr-1674",
-      "note": "Community PR #1674 (~= whole word, |= dash prefix). Verified 12-31 via patch on main: 2 new tests fail without fix. Labelled bug. No comment posted. Still no maintainer action 01-01."
+      "note": "Community PR #1674 (~= whole word, |= dash prefix). Verified 12-31: 2 new tests fail without fix. Uses only Vitest-compatible globals (beforeAll). Labelled bug, no comment. Fork run awaits approval."
     },
     {
       "task": 6,
       "item": "pr-named-exports",
-      "note": "Draft PR created 01-01: test: test the exports of purgecss, purgecss-webpack-plugin and purgecss-from-pug (local branch repo-assist/test-named-exports-2027-01-01; real head ref has hash suffix; find number by title). Got label refactor (imperfect)."
+      "note": "Draft PR #1677 (branch repo-assist/test-named-exports-2027-01-01-b300785c79aeac41): exports tests for purgecss/webpack plugin/pug. Passes on Vitest main 041894d. Label refactor (imperfect)."
     },
     {
       "task": 6,
       "item": "pr-minimatch",
-      "note": "Draft PR created 01-01: build: update minimatch to 11.0.31 (local branch repo-assist/eng-minimatch-2027-01-01, lockfile only). Close if Dependabot reopens a duplicate. Replace title-search links in monthly with numbers."
+      "note": "#1678 conflicts after #1703. Replacement draft PR created 01-01 pm: 'build: update minimatch to 11.0.31 (on top of the Vitest lockfile)' (local branch repo-assist/eng-minimatch-refresh-2027-01-01; find number by title). Monthly: Close #1678."
+    },
+    {
+      "task": 2,
+      "item": "pr-1704",
+      "note": "Community PR #1704 (css paths with backslashes/glob chars, css no-files warning). Commented 01-01: jest.fn() -> vi.fn() after #1703; with that, typecheck + 442 purgecss tests pass, 3 new tests fail without fix. Re-engage only on new activity."
+    },
+    {
+      "task": 7,
+      "item": "contributing-typecheck",
+      "note": "CONTRIBUTING 'Sending a Pull Request' step 5 and .github/PULL_REQUEST_TEMPLATE.md checklist do not mention pnpm run typecheck, which CI runs since #1703. Small basics PR when a PR slot is free."
     }
   ]
 }
