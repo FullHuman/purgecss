@@ -18,7 +18,7 @@
     "@vuepress/plugin-markdown-tab": "^2.0.0-rc.137",
     "@vuepress/plugin-search": "^2.0.0-rc.137",
     "@vuepress/plugin-sitemap": "^2.0.0-rc.137",
-    "@vuepress/theme-default": "2.0.0-rc.137",
+    "@vuepress/theme-default": "2.0.0-rc.144",
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
     "eslint": "^10.13.0",
