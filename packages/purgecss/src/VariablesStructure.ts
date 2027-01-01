@@ -1,6 +1,6 @@
 import * as postcss from "postcss";
 import { StringRegExpArray } from "./types";
-import { matchesPattern } from "./utils";
+import { getStyleQueryVariables, matchesPattern } from "./utils";
 
 /**
  * @public
@@ -114,6 +114,11 @@ export class VariablesStructure {
             if (!this.usedVariables.has(usage[1])) {
               this.usedVariables.add(usage[1]);
             }
+          }
+
+          // the style queries of `if()` name the variables without `var()`
+          for (const name of getStyleQueryVariables(usedNode.value.value)) {
+            this.usedVariables.add(name);
           }
         }
       }

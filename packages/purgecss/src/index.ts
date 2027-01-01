@@ -40,7 +40,7 @@ import {
   UserDefinedOptions,
   UserDefinedSafelist,
 } from "./types";
-import { matchesPattern } from "./utils";
+import { getStyleQueryVariables, matchesPattern } from "./utils";
 
 import { VariablesStructure } from "./VariablesStructure";
 
@@ -943,6 +943,8 @@ class PurgeCSS {
   public selectorsRemoved: Set<string> = new Set();
   public removedNodes: postcss.Node[] = [];
   public variablesStructure: VariablesStructure = new VariablesStructure();
+  /** at-rules with style queries, e.g. `@container style(--theme: dark)` */
+  private styleQueries: { node: postcss.AtRule; variables: string[] }[] = [];
 
   public options: Options = defaultOptions;
 
@@ -979,6 +981,11 @@ class PurgeCSS {
         this.variablesStructure.addVariableUsageInProperties(
           value.matchAll(/\bvar\(\s*(.+?)\s*[,)]/gi),
         );
+        // the style queries of `if()` name the variables without `var()`,
+        // e.g. `if(style(--theme: dark): white; else: black)`
+        for (const name of getStyleQueryVariables(value)) {
+          this.variablesStructure.usedVariables.add(name);
+        }
       }
     }
 
@@ -1258,6 +1265,15 @@ class PurgeCSS {
         node,
         isIgnored || isInsideIgnored || isAroundKeptRule || !canRemoveVariables,
       );
+    }
+
+    // the style queries of @container name the variables without `var()`,
+    // e.g. `@container style(--theme: dark)`. The at-rule can still be
+    // removed along with its rules: its variables are only used if it is
+    // kept, see `removeUnusedCSSVariables`
+    if (this.options.variables) {
+      const variables = getStyleQueryVariables(node.params);
+      if (variables.length > 0) this.styleQueries.push({ node, variables });
     }
 
     // exit if it is kept by an ignore annotation
@@ -1722,6 +1738,14 @@ class PurgeCSS {
       ...[...nodes.values()].flat().map((variable) => variable.value),
       ...[...properties.values()].flat(),
     ].map((node) => ({ node, parent: node.parent }));
+    // the variables of the style queries of the at-rules still in the css. A
+    // removed at-rule, or one inside a removed node, is no longer in a root
+    for (const { node, variables } of this.styleQueries) {
+      if (node.root().type !== "root") continue;
+      for (const name of variables) {
+        this.variablesStructure.usedVariables.add(name);
+      }
+    }
     this.variablesStructure.removeUnused();
     // the rules and at-rules left empty by the removed declarations and
     // `@property` rules are removed too, e.g. `:root { }`. A keyframe left
