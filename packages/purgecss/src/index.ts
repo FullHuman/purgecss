@@ -550,6 +550,16 @@ function getRejectedNode(
 }
 
 /**
+ * Position of a node in its css file, to keep the rejected css in the order
+ * of the css
+ *
+ * @param node - node of postcss AST
+ */
+function getSourceOffset(node: postcss.Node): number {
+  return node.source?.start?.offset ?? 0;
+}
+
+/**
  * Check if a comment inside the node, at any depth, contains the text. It goes
  * through the children directly, without the overhead of `walkComments`
  *
@@ -896,7 +906,8 @@ interface PurgedRoot {
   from: string | undefined;
   file: string | undefined;
   rejected?: string[];
-  rejectedCss?: string;
+  /** copies of the nodes removed from the file, for the rejected css */
+  removedNodes?: postcss.Node[];
 }
 
 /**
@@ -942,6 +953,14 @@ class PurgeCSS {
   private usedFontFaces: Set<string> = new Set();
   public selectorsRemoved: Set<string> = new Set();
   public removedNodes: postcss.Node[] = [];
+  /**
+   * Copies of the nodes removed from each css file, for the rejected css: the
+   * font faces, keyframes and variables removed once every file has been
+   * walked through are added to the copies of their file
+   */
+  private removedNodesOfRoots = new WeakMap<postcss.Node, postcss.Node[]>();
+  /** position in its css file of the node each removed copy was made of */
+  private removedNodeOffsets = new WeakMap<postcss.Node, number>();
   public variablesStructure: VariablesStructure = new VariablesStructure();
 
   public options: Options = defaultOptions;
@@ -1415,7 +1434,10 @@ class PurgeCSS {
         selectorsRemovedFromRule,
         this.removals,
       );
-      if (rejectedNode) this.removedNodes.push(rejectedNode);
+      if (rejectedNode) {
+        this.removedNodes.push(rejectedNode);
+        this.removedNodeOffsets.set(rejectedNode, getSourceOffset(node));
+      }
     }
 
     // remove empty rules
@@ -1512,9 +1534,8 @@ class PurgeCSS {
       }
 
       if (this.options.rejectedCss) {
-        purgedRoot.rejectedCss = postcss
-          .root({ nodes: this.removedNodes })
-          .toString();
+        purgedRoot.removedNodes = this.removedNodes;
+        this.removedNodesOfRoots.set(root, this.removedNodes);
       }
 
       if (removesUnusedAcrossFiles) {
@@ -1544,7 +1565,7 @@ class PurgeCSS {
     from,
     file,
     rejected,
-    rejectedCss,
+    removedNodes,
   }: PurgedRoot): ResultPurge {
     const postCSSResult = root.toResult({
       map: this.options.sourceMap,
@@ -1566,8 +1587,14 @@ class PurgeCSS {
       result.rejected = rejected;
     }
 
-    if (this.options.rejectedCss) {
-      result.rejectedCss = rejectedCss;
+    if (this.options.rejectedCss && removedNodes) {
+      // the font faces, keyframes and variables removed once every file has
+      // been walked through were added after the rejected rules
+      const offsets = this.removedNodeOffsets;
+      removedNodes.sort(
+        (a, b) => (offsets.get(a) ?? 0) - (offsets.get(b) ?? 0),
+      );
+      result.rejectedCss = postcss.root({ nodes: removedNodes }).toString();
     }
 
     return result;
@@ -1714,6 +1741,35 @@ class PurgeCSS {
   }
 
   /**
+   * Add a copy of nodes removed once every css file has been walked through,
+   * e.g. unused keyframes or variables, to the rejected css of their file. The
+   * copy is wrapped in empty copies of their parent and of all its ancestors,
+   * so that it keeps the context it applies in, like the rejected rules
+   *
+   * @param nodes - removed nodes, in the order of the css
+   * @param parent - parent of the nodes before they were removed
+   */
+  private addToRejectedCss(
+    nodes: postcss.ChildNode[],
+    parent: postcss.Container | postcss.Document,
+  ): void {
+    // the parent is not in a css file anymore when one of its ancestors was
+    // rejected along with its content, which already contains the nodes
+    const removedNodes = this.removedNodesOfRoots.get(parent.root());
+    if (!removedNodes) return;
+    let rejectedNodes: postcss.ChildNode[] = nodes.map((node) => node.clone());
+    let ancestor: postcss.Node | undefined = parent;
+    while (isPostCSSRule(ancestor) || isPostCSSAtRule(ancestor)) {
+      rejectedNodes = [cloneWithoutChildren(ancestor).append(rejectedNodes)];
+      ancestor = ancestor.parent;
+    }
+    for (const rejectedNode of rejectedNodes) {
+      removedNodes.push(rejectedNode);
+      this.removedNodeOffsets.set(rejectedNode, getSourceOffset(nodes[0]));
+    }
+  }
+
+  /**
    * Remove unused CSS variables
    */
   public removeUnusedCSSVariables(): void {
@@ -1731,15 +1787,35 @@ class PurgeCSS {
     // CSS modules export their class names, and other rules can compose them.
     const parents = new Set<postcss.Container | postcss.Document>();
     const cssModules = new Map<postcss.Node, boolean>();
+    // the declarations removed from a rule are rejected in one copy of it
+    const removedDeclarations = new Map<
+      postcss.Container | postcss.Document,
+      postcss.ChildNode[]
+    >();
     for (const { node, parent } of variableNodes) {
       // a removed node no longer has a parent
-      if (node.parent || !parent || isKeyframe(parent)) continue;
+      if (node.parent || !parent) continue;
+      if (this.options.rejectedCss) {
+        if (node.type === "decl") {
+          const declarations = removedDeclarations.get(parent);
+          if (declarations) declarations.push(node);
+          else removedDeclarations.set(parent, [node]);
+        } else {
+          this.addToRejectedCss([node], parent);
+        }
+      }
+      if (isKeyframe(parent)) continue;
       if (node.type === "decl") {
         const root = parent.root();
         if (!cssModules.has(root)) cssModules.set(root, isCSSModule(root));
         if (cssModules.get(root)) continue;
       }
       parents.add(parent);
+    }
+    for (const [parent, declarations] of removedDeclarations) {
+      // the declarations are grouped by variable name
+      declarations.sort((a, b) => getSourceOffset(a) - getSourceOffset(b));
+      this.addToRejectedCss(declarations, parent);
     }
     for (const parent of parents) removeEmptyParents(parent);
   }
@@ -1766,6 +1842,9 @@ class PurgeCSS {
     for (const { name, node } of this.atRules.fontFace) {
       if (!this.usedFontFaces.has(name)) {
         const parent = node.parent;
+        if (this.options.rejectedCss && parent) {
+          this.addToRejectedCss([node], parent);
+        }
         node.remove();
         removeEmptyParents(parent);
       }
@@ -1791,6 +1870,9 @@ class PurgeCSS {
         !this.isKeyframesSafelisted(node.params)
       ) {
         const parent = node.parent;
+        if (this.options.rejectedCss && parent) {
+          this.addToRejectedCss([node], parent);
+        }
         node.remove();
         removeEmptyParents(parent);
       }

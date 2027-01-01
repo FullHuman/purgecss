@@ -249,6 +249,8 @@ await new PurgeCSS().purge({
 
 Si vous souhaitez conserver le CSS supprimé, vous pouvez le faire en utilisant l'option `rejectedCss`.
 
+Le CSS rejeté contient aussi les règles `@font-face` et `@keyframes` et les variables CSS supprimées par les options `fontFace`, `keyframes` et `variables`, avec les règles `@property` des variables. Comme les règles rejetées, elles sont placées dans des copies des at-rules et des règles qui les contenaient, par exemple `@media print { @keyframes fade { ... } }`, et elles gardent l'ordre du CSS.
+
 ```js
 await new PurgeCSS().purge({
   content: ['index.html', '**/*.js', '**/*.html', '**/*.vue'],

@@ -151,4 +151,110 @@ describe("rejectedCss", () => {
     notFindInCSS(expect, [".unused-a", ".unused-media-a"], rejectedCssB ?? "");
     expect(rejectedCssC).toBe("");
   });
+
+  describe("with the fontFace, keyframes and variables options", () => {
+    async function purgeWithAtRules(
+      css: string,
+    ): Promise<{ css: string; rejectedCss?: string }> {
+      const [result] = await new PurgeCSS().purge({
+        content: [{ raw: '<div class="used"></div>', extension: "html" }],
+        css: [{ raw: css }],
+        fontFace: true,
+        keyframes: true,
+        variables: true,
+        rejectedCss: true,
+      });
+      return result;
+    }
+
+    it("contains the font faces, keyframes and variables removed", async () => {
+      expect.assertions(2);
+      const result = await purgeWithAtRules(
+        ".used { color: red; }\n" +
+          "@font-face { font-family: Brand; src: url(brand.woff2); }\n" +
+          "@keyframes fade { to { opacity: 1; } }\n" +
+          '@property --modal-bg { syntax: "<color>"; inherits: false; initial-value: white; }\n' +
+          ":root { --modal-bg: white; }\n" +
+          ".modal { animation: fade 1s; font-family: Brand; background: var(--modal-bg); }",
+      );
+      expect(result.css).toBe(".used { color: red; }");
+      expect(result.rejectedCss).toBe(
+        "\n@font-face { font-family: Brand; src: url(brand.woff2); }\n" +
+          "@keyframes fade { to { opacity: 1; } }\n" +
+          '@property --modal-bg { syntax: "<color>"; inherits: false; initial-value: white; }\n' +
+          ":root { --modal-bg: white; }\n" +
+          ".modal { animation: fade 1s; font-family: Brand; background: var(--modal-bg); }",
+      );
+    });
+
+    it.each([
+      [
+        "an at-rule",
+        "@media screen { @keyframes spin { to { rotate: 1turn } } .used { color: red } }",
+        "@media screen { .used { color: red } }",
+        "@media screen { @keyframes spin { to { rotate: 1turn } } }",
+      ],
+      [
+        "a rule that is kept",
+        ":root { --used: 1; --unused: 2 } .used { color: var(--used) }",
+        ":root { --used: 1} .used { color: var(--used) }",
+        ":root { --unused: 2 }",
+      ],
+      [
+        "a nested rule",
+        ".used { color: red; & div { --unused: 1 } }",
+        ".used { color: red }",
+        ".used { & div { --unused: 1 } }",
+      ],
+    ])(
+      "keeps the ancestors of what is removed in %s",
+      async (_, css, purgedCss, rejectedCss) => {
+        expect.assertions(2);
+        const result = await purgeWithAtRules(css);
+        expect(result.css).toBe(purgedCss);
+        expect(result.rejectedCss).toBe(rejectedCss);
+      },
+    );
+
+    it("keeps the order of the css", async () => {
+      expect.assertions(2);
+      const result = await purgeWithAtRules(
+        ":root { --x: 1 } .unused { color: red } div { --y: 2 } .used { --z: 3; --x: 4; color: red }",
+      );
+      expect(result.css).toBe(".used { color: red }");
+      expect(result.rejectedCss).toBe(
+        ":root { --x: 1 } .unused { color: red } div { --y: 2 } .used { --z: 3; --x: 4 }",
+      );
+    });
+
+    it("does not repeat the keyframes nested in a rejected rule", async () => {
+      expect.assertions(1);
+      const result = await purgeWithAtRules(
+        ".unused { @keyframes spin { to { rotate: 1turn } } }",
+      );
+      expect(result.rejectedCss).toBe(
+        ".unused { @keyframes spin { to { rotate: 1turn } } }",
+      );
+    });
+
+    it("adds what is removed to the rejected css of its file", async () => {
+      expect.assertions(2);
+      const resultsPurge = await new PurgeCSS().purge({
+        content: [{ raw: '<div class="used"></div>', extension: "html" }],
+        css: [
+          { raw: ".used { animation: spin 1s; }", name: "a.css" },
+          {
+            raw: "@keyframes spin { to { rotate: 1turn; } }\n@keyframes unused { to { rotate: 1turn; } }",
+            name: "b.css",
+          },
+        ],
+        keyframes: true,
+        rejectedCss: true,
+      });
+      expect(resultsPurge[0].rejectedCss).toBe("");
+      expect(resultsPurge[1].rejectedCss).toBe(
+        "\n@keyframes unused { to { rotate: 1turn; } }",
+      );
+    });
+  });
 });
