@@ -50,8 +50,8 @@
     {
       "number": 1593,
       "state": "resolution_recommended",
-      "updated_at": "2026-12-25",
-      "note": "Fully fixed on main: #1594 (cases 2+3) and #1600 (case 1) merged 11-30. Close suggested in 2026-12 monthly (still open 12-25); no comment posted (already said close once both merged)."
+      "updated_at": "2027-01-01",
+      "note": "Fully fixed on main: #1594 (cases 2+3) and #1600 (case 1) merged 11-30. Close suggested in 2026-12 and 2027-01 monthly; no comment posted (already said close once both merged)."
     }
   ],
   "fixes": [
@@ -73,8 +73,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-02",
-      "result": "12-02: ESM build glob bug reproduced (lib/purgecss.esm.js under Node: glob.sync is not a function). Draft PR branch repo-assist/fix-esm-fast-glob-import: default import fastGlob + build.ts external fast-glob (removes unresolved warning). Other warnings cosmetic.",
+      "checked_at": "2027-01-01",
+      "result": "01-01: every lib/*.esm.js loads and runs in Node (syntax detection): extractors, gulp, postcss, rollup, webpack OK. gulp/rollup/webpack d.ts import postcss (sourceMap type) without depending on it: works when hoisted, strict layouts unverified (Future Work).",
       "follow_up": "#1263 ESM types still maintainer-owned. No exports/type field in package.json: maintainer decision."
     },
     {
@@ -85,9 +85,9 @@
     },
     {
       "area": "tests",
-      "checked_at": "2026-12-31",
-      "result": "12-31: main Build/Test failed Node 22 after #1673: webpack css-modules beforeAll over Jest 5s default. css-modules/source-map/index/config-file had no timeout (others 30_000). Repro: 32 busy loops + --coverage, 11 fail -> 0. PR branch repo-assist/test-webpack-build-timeouts.",
-      "follow_up": "Flaky candidate left: content.test.ts missing-file watch test (has 30s, timed out once in #1655 run 50123162808); fix only if it recurs. Coverage gaps (RunContentCache/ContentFilesRecorder forwarding, Vite child process, defensive branches) not worth tests."
+      "checked_at": "2027-01-01",
+      "result": "01-01: main 919 tests, Build/Test green after #1675. #1647 exports tests only had default-export pkgs: PR branch repo-assist/test-named-exports-2027-01-01 adds purgecss/webpack (+webpack/rspack Configuration)/pug, helper flag namedExportsOnly. 3 mutations caught, 943 tests.",
+      "follow_up": "spawnSync tsc tests cannot hit Jest timeout (sync). Flaky candidate: content.test.ts missing-file watch test, fix only if it recurs. Remaining coverage gaps (forwarding methods, Vite child process, defensive branches) not worth tests."
     },
     {
       "area": "code",
@@ -97,9 +97,9 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-31",
-      "result": "12-31: main audit 20 (5 high). New high js-yaml GHSA-2xrw-5p2q-h55j (dev only): lockfile-only PR branch repo-assist/eng-js-yaml-2026-12-31 (pnpm update -r --depth Infinity js-yaml) -> 18 (3 high). #1672 still conflicts with #1669 (3 lockfile lines).",
-      "follow_up": "Major-only (monthly Define goal): glob 10.5.0 (test-exclude) + 14.0.9 (#1661 override) need 15.0.14 (GHSA-ph72, GHSA-w4g8 new 12-31); domutils 4/parse5 8 via cheerio. protected-files = request-review."
+      "checked_at": "2027-01-01",
+      "result": "01-01: main audit 16 (3 high). Dependabot closed #1672 as no longer updatable but lockfile still minimatch 11.0.10. PR branch repo-assist/eng-minimatch-2027-01-01 (pnpm update -r --depth Infinity minimatch, lockfile only, +brace-expansion 5.1.6) -> 10 (3 high).",
+      "follow_up": "Major-only (monthly Define goal): glob 10.5.0 (test-exclude) + 14.0.9 (#1661 override) need 15.0.14; Dependabot glob update failed 01-01 run 53090672404. domutils 4/parse5 8 via cheerio. protected-files = request-review."
     },
     {
       "area": "release",
@@ -109,14 +109,14 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-31",
-      "result": "12-31 20h: main ca988cd (#1647/#1659/#1665/#1671/#1673 merged). 6 RA PRs (#1662/#1666/#1667/#1668/#1669/#1670) merge clean, no human comments. Octopus: frozen install (pnpm 12.31.0), build, lint 0 err, 946 tests. Nothing pushed. +2 new PRs this run -> 8 open.",
-      "follow_up": "Build/Test does not run on RA PRs: verify via local worktree. Run tests with pnpm -r --workspace-concurrency=1 (parallel run got a Jest worker SIGKILLed by sandbox memory). push_to_pull_request_branch: repo + exact head ref (has hash suffix). Never merge main into PR branches."
+      "checked_at": "2027-01-01",
+      "result": "01-01: main dd30714 (#1669/#1675/#1676 merged, #1672 closed by Dependabot). 5 RA PRs (#1662/#1666/#1667/#1668/#1670) merge clean, no human comments. +2 PRs this run -> 7 open.",
+      "follow_up": "Build/Test does not run on RA PRs: verify via local worktree. Run tests with pnpm -r --workspace-concurrency=1. push_to_pull_request_branch: repo + exact head ref (has hash suffix). Never merge main into PR branches."
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-31",
-      "result": "12-31: main run 52991425788 (#1673) failed Node 22 only: webpack test timeout -> Task 9 PR. #1674 fork run awaits maintainer approval. pnpm now 12.31.0 (FORCE_COLOR fix in scripts/test-exports.ts).",
+      "checked_at": "2027-01-01",
+      "result": "01-01: main Build/Test run 53091149686 (#1669) passes on all Node versions after #1675. #1674 fork run still awaits maintainer approval.",
       "follow_up": "Setup: mkdir -p /tmp/gh-aw/agent/bin; NODE_USE_ENV_PROXY=1 corepack enable --install-directory /tmp/gh-aw/agent/bin pnpm. Keep env+PATH for pnpm and git commit (husky). Lint: eslint . --ignore-pattern **/lib/** --ignore-pattern **/bin/** (coverage/ adds warnings)."
     },
     {
@@ -209,22 +209,17 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human activity as of 12-31 20h. #913/#1263 closed by #1659/#1647. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (now also conflicts in safelist.test.ts). #1593 close suggested."
+      "note": "All open issues addressed/deferred; no human activity as of 01-01 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (conflicts). #1593 close suggested."
     },
     {
       "task": 6,
       "item": "pr-1667",
-      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Missing changesets of merged #1659/#1647/#1671 and open RA fixes: regenerate only if maintainer asks."
+      "note": "Draft release PR #1667 (branch repo-assist/release-9.2.0-a0b35143a1bb4f6e). Missing changesets of merged #1659/#1647/#1671 (main has 34, PR consumed 31) and open RA fixes: regenerate only if maintainer asks."
     },
     {
       "task": 6,
       "item": "pr-1668",
       "note": "Draft PR #1668 (branch repo-assist/fix-var-fallback-keyframes-font-faces-eb52c85b4fd38b94): maintain. Keyframes-in-if() follow-up touches same split line: only after #1668 merges."
-    },
-    {
-      "task": 6,
-      "item": "pr-1669",
-      "note": "Draft PR #1669 (branch repo-assist/eng-semver-override-2026-12-28-4a6e29c64e075b63). Conflicts with Dependabot #1672 (3 lockfile lines). Suggested merging #1669 first (Dependabot rebases). If #1672 lands first: keep minimatch 11.0.31 + semver 7.8.6, only on maintainer request."
     },
     {
       "task": 6,
@@ -237,19 +232,19 @@
       "note": "Draft PR #1670 (branch repo-assist/fix-rejected-css-removed-at-rules-8dd02fd84804d83f): rejectedCss gets removed font faces/keyframes/variables. Not in release PR #1667."
     },
     {
-      "task": 6,
-      "item": "pr-webpack-timeouts",
-      "note": "Draft PR created 12-31 20h: test(purgecss-webpack-plugin) allow 30 seconds for every webpack build (local branch repo-assist/test-webpack-build-timeouts; real head ref has hash suffix; find number by title). Fixes main Node 22 failure."
-    },
-    {
-      "task": 6,
-      "item": "pr-js-yaml",
-      "note": "Draft PR created 12-31 20h: build: update js-yaml to 3.15.3 and 4.3.3 (local branch repo-assist/eng-js-yaml-2026-12-31, lockfile only). Close if Dependabot opens a duplicate first. Replace title-search links in monthly with numbers."
-    },
-    {
       "task": 2,
       "item": "pr-1674",
-      "note": "Community PR #1674 (~= whole word, |= dash prefix). Verified 12-31 via patch on main: 2 new tests fail without fix, 439 purgecss tests pass, applies on RA octopus. Labelled bug. No comment posted."
+      "note": "Community PR #1674 (~= whole word, |= dash prefix). Verified 12-31 via patch on main: 2 new tests fail without fix. Labelled bug. No comment posted. Still no maintainer action 01-01."
+    },
+    {
+      "task": 6,
+      "item": "pr-named-exports",
+      "note": "Draft PR created 01-01: test: test the exports of purgecss, purgecss-webpack-plugin and purgecss-from-pug (local branch repo-assist/test-named-exports-2027-01-01; real head ref has hash suffix; find number by title). Got label refactor (imperfect)."
+    },
+    {
+      "task": 6,
+      "item": "pr-minimatch",
+      "note": "Draft PR created 01-01: build: update minimatch to 11.0.31 (local branch repo-assist/eng-minimatch-2027-01-01, lockfile only). Close if Dependabot reopens a duplicate. Replace title-search links in monthly with numbers."
     }
   ]
 }
