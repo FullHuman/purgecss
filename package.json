@@ -27,7 +27,7 @@
     "husky": "^9.1.7",
     "prettier": "^3.9.10",
     "rollup": "^5.2.1",
-    "sass-embedded": "^1.109.0",
+    "sass-embedded": "^2.3.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
