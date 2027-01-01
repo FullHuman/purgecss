@@ -171,3 +171,45 @@ describe("keep @font-face used by font properties written in another case", () =
     expect(purgedCSS.includes("other.woff2")).toBe(false);
   });
 });
+
+describe("keep @font-face named in the fallback of a variable", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultPurge = await new PurgeCSS().purge({
+      content: [
+        { raw: '<p class="lead title heading"></p>', extension: "html" },
+      ],
+      css: [
+        {
+          raw: `
+            @font-face { font-family: "Body Text"; src: url(body.woff2); }
+            @font-face { font-family: Brand; src: url(brand.woff2); }
+            @font-face { font-family: Heading; src: url(heading.woff2); }
+            @font-face { font-family: "Other"; src: url(other.woff2); }
+            .lead { font-family: var(--font-body, "Body Text"); }
+            .title { font: 700 2rem var(--font-title, Brand); }
+            .heading { --font-heading: var(--font, var(--font-brand, Heading)); }
+          `,
+        },
+      ],
+      fontFace: true,
+    });
+    purgedCSS = resultPurge[0].css;
+  });
+
+  it("keeps the font face named in the fallback of font-family", () => {
+    expect(purgedCSS.includes("body.woff2")).toBe(true);
+  });
+
+  it("keeps the font face named in the fallback of the font shorthand", () => {
+    expect(purgedCSS.includes("brand.woff2")).toBe(true);
+  });
+
+  it("keeps the font face named in the fallback of a nested variable", () => {
+    expect(purgedCSS.includes("heading.woff2")).toBe(true);
+  });
+
+  it("removes the unused font face", () => {
+    expect(purgedCSS.includes("other.woff2")).toBe(false);
+  });
+});

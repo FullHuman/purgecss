@@ -338,3 +338,54 @@ describe("keyframes at-rules written in another case", () => {
     expect(purgedCSS).not.toContain("unused");
   });
 });
+
+describe("keep keyframes named in the fallback of a variable", () => {
+  let purgedCSS: string;
+  beforeAll(async () => {
+    const resultsPurge = await new PurgeCSS().purge({
+      content: [
+        {
+          raw: '<div class="spinner pulse fader bouncer"></div>',
+          extension: "html",
+        },
+      ],
+      css: [
+        {
+          raw: `
+            @keyframes spin { to { transform: rotate(360deg); } }
+            @keyframes pulse { to { opacity: 0.5; } }
+            @keyframes fade { to { opacity: 0; } }
+            @keyframes bounce { to { top: 0; } }
+            @keyframes unused { to { opacity: 0; } }
+            .spinner { animation-name: var(--spinner-animation, spin); }
+            .pulse { animation: var(--pulse-animation,pulse) 1s; }
+            .fader { animation: var(--animation, var(--fade-animation, fade)); }
+            .bouncer { --bouncer-animation: var(--animation, bounce); }
+          `,
+        },
+      ],
+      keyframes: true,
+    });
+    purgedCSS = resultsPurge[0].css;
+  });
+
+  it("keeps `@keyframes spin` used by `animation-name: var(--spinner-animation, spin)`", () => {
+    expect(purgedCSS.includes("@keyframes spin")).toBe(true);
+  });
+
+  it("keeps `@keyframes pulse` used by `animation: var(--pulse-animation,pulse) 1s`", () => {
+    expect(purgedCSS.includes("@keyframes pulse")).toBe(true);
+  });
+
+  it("keeps `@keyframes fade` used by the fallback of a nested variable", () => {
+    expect(purgedCSS.includes("@keyframes fade")).toBe(true);
+  });
+
+  it("keeps `@keyframes bounce` used by the fallback in a custom property", () => {
+    expect(purgedCSS.includes("@keyframes bounce")).toBe(true);
+  });
+
+  it("removes `@keyframes unused`", () => {
+    expect(purgedCSS.includes("@keyframes unused")).toBe(false);
+  });
+});

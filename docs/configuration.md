@@ -184,7 +184,7 @@ You can learn more about extractors [here](extractors.md).
 
 If there are any unused @font-face rules in your css, you can remove them by setting the `fontFace` option to `true`.
 
-PurgeCSS detects used font faces by scanning the `font-family` and `font` property values, as well as CSS custom property (variable) values. Font family names are matched case-insensitively, as in browsers.
+PurgeCSS detects used font faces by scanning the `font-family` and `font` property values, as well as CSS custom property (variable) values. The fallbacks of the variables count too, e.g. `font-family: var(--font, Brand)` uses `Brand`. Font family names are matched case-insensitively, as in browsers.
 
 ```js
 await new PurgeCSS().purge({
@@ -198,7 +198,7 @@ await new PurgeCSS().purge({
 
 If you are using a CSS animation library such as animate.css, you can remove unused keyframes by setting the `keyframes` option to `true`.
 
-PurgeCSS detects used keyframes by scanning `animation` and `animation-name` property values, with or without a vendor prefix (e.g. `-webkit-animation`), as well as CSS custom property (variable) values. This means keyframes referenced via CSS variables will be correctly preserved:
+PurgeCSS detects used keyframes by scanning `animation` and `animation-name` property values, with or without a vendor prefix (e.g. `-webkit-animation`), as well as CSS custom property (variable) values. The fallbacks of the variables count too, e.g. `animation-name: var(--animation, fadeIn)` uses `fadeIn`. This means keyframes referenced via CSS variables will be correctly preserved:
 
 ```css
 .component {

@@ -642,12 +642,15 @@ export function mergeExtractorSelectors(
  * Normalize a font family name, or a value ending with one, to compare it
  * with the names of the font faces. The quotes are removed, the whitespace
  * collapsed and the letters lowercased, as font family names are matched
- * case-insensitively, e.g. `"Body Text"` and `body text` are the same font
+ * case-insensitively, e.g. `"Body Text"` and `body text` are the same font.
+ * The parentheses closing the functions around the name are removed too, e.g.
+ * for the fallback of a variable: `var(--font, Brand)` ends with `Brand)`
  *
  * @param fontFamily - font family name or value ending with one
  */
 function normalizeFontFamily(fontFamily: string): string {
   return fontFamily
+    .replace(/[\s)]+$/, "")
     .replace(/["']/g, " ")
     .trim()
     .replace(/\s+/g, " ")
@@ -986,9 +989,11 @@ class PurgeCSS {
     if (this.options.keyframes) {
       // the animation properties can have a vendor prefix, e.g.
       // -webkit-animation for the @-webkit-keyframes rules. Property names
-      // are case-insensitive, `ANIMATION` is `animation`
+      // are case-insensitive, `ANIMATION` is `animation`. The parentheses of
+      // the functions are not part of the words: the fallback of a variable
+      // can name keyframes, e.g. `spin` in `var(--animation, spin)`
       if (/^(-[a-z]+-)?animation(-name)?$/i.test(prop)) {
-        for (const word of value.split(/[\s,]+/)) {
+        for (const word of value.split(/[\s,()]+/)) {
           this.usedAnimations.add(word);
         }
         return;
@@ -996,7 +1001,7 @@ class PurgeCSS {
       // Also check CSS custom properties for animation names
       // e.g., --my-animation: fadeIn 0.4s;
       if (prop.startsWith("--")) {
-        for (const word of value.split(/[\s,]+/)) {
+        for (const word of value.split(/[\s,()]+/)) {
           this.usedAnimations.add(word);
         }
       }
