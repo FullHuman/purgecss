@@ -34,7 +34,7 @@
     "purgecss": "workspace:^"
   },
   "devDependencies": {
-    "postcss": "^8.5.29",
+    "postcss": "^8.5.35",
     "postcss-modules": "^9.1.4"
   },
   "peerDependencies": {
