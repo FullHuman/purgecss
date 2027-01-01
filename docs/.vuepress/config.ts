@@ -469,24 +469,6 @@ export default defineUserConfig({
         content: "#fbfbf9",
       },
     ],
-    [
-      "script",
-      {
-        async: true,
-        src: "https://www.googletagmanager.com/gtag/js?id=G-G2R9DBD8HD",
-      },
-    ],
-    [
-      "script",
-      {},
-      `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-G2R9DBD8HD');
-      `,
-    ],
   ],
   theme: defaultTheme({
     hostname: HOSTNAME,
