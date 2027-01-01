@@ -253,8 +253,8 @@ importers:
         specifier: ^0.5.4
         version: 0.5.4(eslint@10.13.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       globals:
-        specifier: ^17.14.0
-        version: 17.14.0
+        specifier: ^17.15.1
+        version: 17.15.1
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -3521,8 +3521,8 @@ packages:
     resolution: {integrity: sha512-oahGvuMGQlPw/ivIYBjVSrWAfWLBeku5tpPE2fOPLi+WHffIWbuh2tCjhyQhTBPMf5E9jDEH4FOmTYgYwbKwtQ==}
     engines: {node: '>=18'}
 
-  globals@17.14.0:
-    resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   glogg@2.2.0:
@@ -9012,7 +9012,7 @@ snapshots:
 
   globals@14.0.0: {}
 
-  globals@17.14.0: {}
+  globals@17.15.1: {}
 
   glogg@2.2.0:
     dependencies:
