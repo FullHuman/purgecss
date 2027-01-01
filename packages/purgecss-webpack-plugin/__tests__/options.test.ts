@@ -45,7 +45,7 @@ function compile(
 }
 
 describe("PurgeCSSPlugin options", () => {
-  // ts-jest type-checks this file, so a required option makes it fail to compile
+  // `pnpm run typecheck` checks this file, so it fails with a required option
   it("only requires the paths option", () => {
     const plugin = new PurgeCSSPlugin({ paths: ["index.html"] });
     expect(plugin.options).toEqual({ paths: ["index.html"] });

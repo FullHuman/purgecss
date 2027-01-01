@@ -49,10 +49,10 @@ describe("PurgeCSS CLI errors", () => {
    */
   async function runMain(args: string[]) {
     const originalArgv = process.argv;
-    const consoleError = jest
+    const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
-    const exit = jest
+    const exit = vi
       .spyOn(process, "exit")
       .mockImplementation((() => undefined) as never);
     process.argv = ["node", "purgecss", ...args];
@@ -64,7 +64,7 @@ describe("PurgeCSS CLI errors", () => {
       };
     } finally {
       process.argv = originalArgv;
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     }
   }
 
@@ -106,9 +106,7 @@ describe("PurgeCSS CLI errors", () => {
     });
   });
 
-  // Uses the built CLI: errors thrown by Node.js (missing module, file system)
-  // come from another realm than Jest's, so they are not `instanceof Error`
-  // in the tests.
+  // Uses the built CLI, to check all that it prints and its exit code
   describe("built CLI", () => {
     const binPath = path.join(__dirname, "../../bin/purgecss.js");
 

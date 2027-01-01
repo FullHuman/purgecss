@@ -41,5 +41,5 @@ describe("performance", () => {
     });
     expect(result.css).toContain(".c19999 { --y: 19999px; --x: var(--y);");
     expect(result.css).not.toContain("--unused");
-  });
+  }, 5_000);
 });

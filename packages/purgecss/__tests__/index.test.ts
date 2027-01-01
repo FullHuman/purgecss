@@ -95,7 +95,7 @@ describe("PurgeCSS with detailed extractor for html", () => {
 describe("Warn if no files are found from the option 'content'", () => {
   it("warns if no files are found", async () => {
     const originalConsoleWarn = console.warn;
-    console.warn = jest.fn();
+    console.warn = vi.fn();
     await new PurgeCSS().purge({
       content: ["./__tests__/not-found.js", "./__tests__/not-found.html"],
       css: [`${ROOT_TEST_EXAMPLES}others/remove_unused.css`],
@@ -109,7 +109,7 @@ describe("Warn if no files are found from the option 'content'", () => {
 
   it("does not warn if files are found", async () => {
     const originalConsoleWarn = console.warn;
-    console.warn = jest.fn();
+    console.warn = vi.fn();
     await new PurgeCSS().purge({
       content: [`${ROOT_TEST_EXAMPLES}others/remove_unused.js`],
       css: [`${ROOT_TEST_EXAMPLES}others/remove_unused.css`],
@@ -120,7 +120,7 @@ describe("Warn if no files are found from the option 'content'", () => {
 
   it("does not warn if raw content is found", async () => {
     const originalConsoleWarn = console.warn;
-    console.warn = jest.fn();
+    console.warn = vi.fn();
     await new PurgeCSS().purge({
       content: [{ raw: '<div class="a">test</div>', extension: "html" }],
       css: [`${ROOT_TEST_EXAMPLES}others/remove_unused.css`],

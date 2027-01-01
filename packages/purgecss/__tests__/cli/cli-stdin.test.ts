@@ -45,18 +45,16 @@ describe("PurgeCSS CLI stdin", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   /**
    * Run the CLI with the given arguments and standard input
    */
   async function runWithStdin(args: string[], stdin = "") {
-    jest
-      .spyOn(process, "stdin", "get")
-      .mockReturnValue(
-        Readable.from([Buffer.from(stdin)]) as unknown as typeof process.stdin,
-      );
+    vi.spyOn(process, "stdin", "get").mockReturnValue(
+      Readable.from([Buffer.from(stdin)]) as unknown as typeof process.stdin,
+    );
     // a new program for each run, commander keeps the options of a parse
     const program = parseCommandOptions(new Command());
     program.parse(["purgecss", "", ...args]);
@@ -64,7 +62,7 @@ describe("PurgeCSS CLI stdin", () => {
   }
 
   it("should read the content from stdin", async () => {
-    const consoleLog = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
     await runWithStdin(
       ["--content", "-", "--css", `${CLI_TEST_FOLDER}/src/style.css`],
       '<div class="safelisted"></div>',
@@ -75,7 +73,7 @@ describe("PurgeCSS CLI stdin", () => {
   });
 
   it("should read the css from stdin", async () => {
-    const consoleLog = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
     await runWithStdin(
       ["--content", `${CLI_TEST_FOLDER}/src/content.html`, "--css", "-"],
       ".hello { color: red; } .unused { color: blue; }",

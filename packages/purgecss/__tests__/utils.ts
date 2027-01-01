@@ -1,4 +1,5 @@
 import * as path from "path";
+import type { ExpectStatic } from "vitest";
 
 export const ROOT_TEST_EXAMPLES = "./__tests__/test_examples/";
 export const CLI_TEST_FOLDER = path.resolve(
@@ -7,7 +8,7 @@ export const CLI_TEST_FOLDER = path.resolve(
 );
 
 export function findInCSS(
-  expect: jest.Expect,
+  expect: ExpectStatic,
   selectors: string[],
   css: string,
 ): void {
@@ -17,7 +18,7 @@ export function findInCSS(
 }
 
 export function notFindInCSS(
-  expect: jest.Expect,
+  expect: ExpectStatic,
   selectors: string[],
   css: string,
 ): void {

@@ -1,20 +1,12 @@
-import { execFile } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
-import { promisify } from "util";
+import { buildWithRspack, type Build } from "./rspack/build";
+import { watchWithRspack } from "./rspack/watch";
 
-const execFileAsync = promisify(execFile);
-
-interface Build {
-  name: string;
-  css: "extract" | "native" | "native-defaults";
-  mode: "production" | "development";
-  devtool: string | false;
-  /** the TypeScript source of the plugin, its built bundle or no plugin */
-  plugin: boolean | "lib";
-  /** a content hash in the name of the CSS asset and the `rejected` option */
-  rejected?: boolean;
-}
+// the plugin must only use what Rspack provides
+vi.mock("webpack", () => {
+  throw new Error("webpack is not installed in a project with Rspack");
+});
 
 const libFile = path.resolve(
   __dirname,
@@ -91,9 +83,6 @@ function readOutput(name: string, file: string): Promise<string> {
   );
 }
 
-// @rspack/core is an ES module, which Jest only loads on Node.js 24.9 and
-// above: the builds run in a separate process, where `webpack` cannot be
-// resolved
 describe("Rspack", () => {
   beforeAll(async () => {
     // the built bundle is tested: build the package before its tests
@@ -102,10 +91,7 @@ describe("Rspack", () => {
         `${libFile} does not exist, run \`pnpm run build\` before the tests`,
       );
     }
-    await execFileAsync(process.execPath, [
-      path.resolve(__dirname, "rspack", "build.cjs"),
-      JSON.stringify(builds),
-    ]);
+    await buildWithRspack(builds);
   }, 60_000);
 
   describe.each([
@@ -231,10 +217,7 @@ describe("Rspack", () => {
   });
 
   it("purges the css again when a content file changes in watch mode", async () => {
-    const { stdout } = await execFileAsync(process.execPath, [
-      path.resolve(__dirname, "rspack", "watch.cjs"),
-    ]);
-    const [first, second] = JSON.parse(stdout) as string[];
+    const [first, second] = await watchWithRspack();
     expect(first).toMatch(/\.kept \{/);
     expect(first).not.toMatch(/removed-a/);
     expect(second).toMatch(/\.kept \{/);

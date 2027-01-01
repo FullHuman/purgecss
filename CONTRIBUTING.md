@@ -29,7 +29,8 @@ dependencies. Then, you can run several commands:
 * `pnpm run build` creates the cjs and es module of all PurgeCSS packages in their `lib` folder.
 * `pnpm run lint` checks the code style.
 * `pnpm test` runs the complete test suite. Packages are tested against the built output of the packages they depend on, so run `pnpm run build` first.
-* `pnpm --filter <package> test` runs the tests of a single package, e.g. `pnpm --filter purgecss test -- --watch`.
+* `pnpm --filter <package> test` runs the tests of a single package, e.g. `pnpm --filter purgecss test`. `pnpm --filter purgecss exec vitest` runs them again when a file changes.
+* `pnpm run typecheck` checks the types of the sources and of the tests, which the tests don't do.
 
 ### Releasing
 

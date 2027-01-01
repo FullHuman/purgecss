@@ -6,6 +6,7 @@ import { ExtractorFunction } from "purgecss";
 
 import purgeCSSPlugin, { UserDefinedOptions } from "../src/";
 import { sharedContentCache } from "../src/content-cache";
+import type { Mock } from "vitest";
 
 /**
  * Write a content file with a modification time in the past: the content
@@ -25,14 +26,14 @@ function writeContentFile(
 
 describe("Purgecss postcss plugin content cache", () => {
   let directory: string;
-  let extractor: jest.Mock<ReturnType<ExtractorFunction>, [string]>;
+  let extractor: Mock<ExtractorFunction<string>>;
   let options: UserDefinedOptions;
 
   beforeEach(() => {
     // the files written by the test were changed (ctime) more than 2 seconds
     // before they are read
     const now = Date.now.bind(Date);
-    jest.spyOn(Date, "now").mockImplementation(() => now() + 10_000);
+    vi.spyOn(Date, "now").mockImplementation(() => now() + 10_000);
     directory = fs.mkdtempSync(
       path.join(os.tmpdir(), "postcss-purgecss-cache-"),
     );
@@ -46,7 +47,7 @@ describe("Purgecss postcss plugin content cache", () => {
       '<div class="from-b"></div>',
       60,
     );
-    extractor = jest.fn((content: string) => content.match(/[\w-]+/g) || []);
+    extractor = vi.fn((content: string) => content.match(/[\w-]+/g) || []);
     options = {
       content: [`${directory}/*.html`],
       extractors: [{ extractor, extensions: ["html"] }],
@@ -54,7 +55,7 @@ describe("Purgecss postcss plugin content cache", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     fs.rmSync(directory, { recursive: true, force: true });
   });
 
@@ -133,7 +134,7 @@ describe("Purgecss postcss plugin content cache", () => {
     await postcss([purgeCSSPlugin(options)]).process(css, {
       from: "/virtual/first.css",
     });
-    const otherExtractor = jest.fn(() => ["unused"]);
+    const otherExtractor = vi.fn(() => ["unused"]);
     const result = await postcss([
       purgeCSSPlugin({
         ...options,

@@ -1,7 +1,7 @@
-const path = require("path");
-const glob = require("fast-glob");
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
-const { PurgeCSSPlugin } = require("../../../src/");
+import path from "path";
+import glob from "fast-glob";
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import { PurgeCSSPlugin } from "../../../src/";
 
 const PATHS = {
   src: path.join(__dirname, "src"),
@@ -9,7 +9,7 @@ const PATHS = {
 
 // `only: ["style"]` must purge the `style` chunk only, not every asset whose
 // name contains "style" (https://github.com/FullHuman/purgecss/issues/881)
-module.exports = {
+export default {
   mode: "development",
   devtool: false,
   entry: {

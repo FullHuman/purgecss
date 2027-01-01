@@ -24,7 +24,7 @@
   },
   "scripts": {
     "build": "ts-node build.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "bugs": {
     "url": "https://github.com/FullHuman/purgecss/issues"

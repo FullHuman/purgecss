@@ -1,5 +1,5 @@
 {
-    "extends": "./../../tsconfig.json",
+    "extends": "./../../tsconfig.base.json",
     "compilerOptions": {
         "declaration": true,
         "outDir": "./lib",
@@ -9,6 +9,6 @@
             "purgecss-from-html": ["../purgecss-from-html/src"],
           }
     },
-    "include": ["src", "package.json", "__tests__"],
+    "include": ["src", "package.json"],
     "exclude": ["lib"]
 }

@@ -38,7 +38,7 @@
   },
   "scripts": {
     "build": "ts-node build.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "dependencies": {
     "purgecss": "workspace:^"

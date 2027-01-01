@@ -29,6 +29,7 @@ jobs:
         pnpm install --frozen-lockfile
         pnpm run build
         pnpm run lint
+        pnpm run typecheck
         pnpm run test --coverage
     - name: Coveralls GitHub Action
       if: matrix.node-version == '24.x'

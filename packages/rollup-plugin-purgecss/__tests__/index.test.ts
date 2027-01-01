@@ -1,9 +1,10 @@
-import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { rollup, RollupCache, watch } from "rollup";
 import purgecss from "./../src/";
+import { buildWithRolldown } from "./rolldown/build";
+import { buildWithVite } from "./vite/build";
 
 /**
  * Writes a project whose entry imports, in this order: a large CSS file
@@ -203,10 +204,10 @@ describe("rollup-plugin-purgecss options", () => {
       .readFileSync(path.resolve(__dirname, "assets/expect_a.css"))
       .toString();
     const style = { textContent: "" };
-    const head = { appendChild: jest.fn() };
+    const head = { appendChild: vi.fn() };
     const document = {
       head,
-      createElement: jest.fn(() => style),
+      createElement: vi.fn(() => style),
     };
     const module = { exports: {} as unknown };
     new Function("module", "exports", "document", output[0].code)(
@@ -370,7 +371,7 @@ describe("rollup-plugin-purgecss options", () => {
 
   it("only needs contentFunction", async () => {
     let output = "";
-    const onwarn = jest.fn();
+    const onwarn = vi.fn();
     const bundle = await rollup({
       input: path.resolve(__dirname, "fixtures/basic/index.js"),
       plugins: [
@@ -712,8 +713,8 @@ describe("rollup-plugin-purgecss with Vite", () => {
     return {
       meta: { viteVersion: "8.3.6" },
       environment,
-      warn: jest.fn(),
-      addWatchFile: jest.fn(),
+      warn: vi.fn(),
+      addWatchFile: vi.fn(),
       error: (message: string) => {
         throw new Error(message);
       },
@@ -908,7 +909,7 @@ describe("rollup-plugin-purgecss with Vite", () => {
   });
 
   it("only outputs the css of the client environments", () => {
-    const output = jest.fn();
+    const output = vi.fn();
     const plugin = purgecss({
       content: [path.resolve(__dirname, "assets/test_a.html")],
       output,
@@ -934,29 +935,11 @@ describe("rollup-plugin-purgecss with Vite", () => {
 });
 
 describe("rollup-plugin-purgecss with Rolldown", () => {
-  // Rolldown is ESM only and the tests run as CommonJS: it runs in its own
-  // process
-  function buildWithRolldown(
-    input: string,
-    options: object,
-  ): { chunks: string[]; logs: string[]; styles?: string[] } {
-    const output = execFileSync(
-      process.execPath,
-      [
-        path.resolve(__dirname, "rolldown/build.js"),
-        path.resolve(__dirname, input),
-        JSON.stringify(options),
-      ],
-      { encoding: "utf-8" },
-    );
-    return JSON.parse(output);
-  }
-
-  it("exports the purged css as a string", () => {
+  it("exports the purged css as a string", async () => {
     const {
       chunks: [code],
       logs,
-    } = buildWithRolldown("fixtures/export/index.js", {
+    } = await buildWithRolldown("fixtures/export/index.js", {
       content: [path.resolve(__dirname, "assets/test_a.html")],
     });
 
@@ -968,7 +951,7 @@ describe("rollup-plugin-purgecss with Rolldown", () => {
     expect(code).not.toContain(".unused");
   });
 
-  it("writes the purged css to output", () => {
+  it("writes the purged css to output", async () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "rollup-plugin-purgecss-"),
     );
@@ -977,7 +960,7 @@ describe("rollup-plugin-purgecss with Rolldown", () => {
       const {
         chunks: [code],
         logs,
-      } = buildWithRolldown("fixtures/export/index.js", {
+      } = await buildWithRolldown("fixtures/export/index.js", {
         content: [path.resolve(__dirname, "assets/test_a.html")],
         output,
       });
@@ -993,14 +976,14 @@ describe("rollup-plugin-purgecss with Rolldown", () => {
     }
   });
 
-  it("outputs the css in the order the files are imported", () => {
+  it("outputs the css in the order the files are imported", async () => {
     const tmpDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "rollup-plugin-purgecss-"),
     );
     try {
       const { input, content } = writeOrderFixture(tmpDir);
       for (let i = 0; i < 3; i++) {
-        const { styles, logs } = buildWithRolldown(input, {
+        const { styles, logs } = await buildWithRolldown(input, {
           content,
           captureOutput: true,
         });
@@ -1015,38 +998,6 @@ describe("rollup-plugin-purgecss with Rolldown", () => {
 });
 
 describe("rollup-plugin-purgecss in a real Vite build", () => {
-  // Vite is ESM only and the tests run as CommonJS: it runs in its own process
-  function buildWithVite(
-    root: string,
-    options: object,
-    placement:
-      | "plugins"
-      | "rolldownOptions"
-      | "rolldownOptionsCopy"
-      | "post" = "plugins",
-    viteBuild: object = {},
-    base?: string,
-  ): {
-    css?: string[];
-    cssMaps?: string[];
-    assets?: string[];
-    chunks?: string[];
-    warnings: string[];
-    styles?: string[];
-    error?: string;
-  } {
-    const output = execFileSync(
-      process.execPath,
-      [
-        path.resolve(__dirname, "vite/build.js"),
-        root,
-        JSON.stringify({ options, placement, viteBuild, base }),
-      ],
-      { encoding: "utf-8" },
-    );
-    return JSON.parse(output);
-  }
-
   let root: string;
   beforeAll(() => {
     // realpath: the temporary directory of macOS is behind a symlink, and Vite
@@ -1084,9 +1035,9 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  it("writes the URLs of the assets to output, not Vite's placeholders", () => {
+  it("writes the URLs of the assets to output, not Vite's placeholders", async () => {
     const output = path.join(root, "out", "purged.css");
-    const { error, assets = [] } = buildWithVite(root, {
+    const { error, assets = [] } = await buildWithVite(root, {
       content: ["index.html", "src/**/*.js"],
       output,
     });
@@ -1100,9 +1051,9 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(css).not.toContain("unused-asset");
   });
 
-  it("writes the URLs of the assets under the base of Vite to output", () => {
+  it("writes the URLs of the assets under the base of Vite to output", async () => {
     const output = path.join(root, "out", "purged.css");
-    const { error, assets = [] } = buildWithVite(
+    const { error, assets = [] } = await buildWithVite(
       root,
       { content: ["index.html", "src/**/*.js"], output },
       "plugins",
@@ -1117,9 +1068,9 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(css).toContain(`url(/app/${image})`);
   });
 
-  it("writes the URLs of the assets relative to output with a relative base", () => {
+  it("writes the URLs of the assets relative to output with a relative base", async () => {
     const output = path.join(root, "out", "purged.css");
-    const { error, assets = [] } = buildWithVite(
+    const { error, assets = [] } = await buildWithVite(
       root,
       { content: ["index.html", "src/**/*.js"], output },
       "plugins",
@@ -1135,13 +1086,13 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(css).toContain(`url(../build/web/${image})`);
   });
 
-  it("purges the global and ?inline css and leaves css modules untouched", () => {
+  it("purges the global and ?inline css and leaves css modules untouched", async () => {
     const {
       css = [],
       chunks = [],
       warnings,
       error,
-    } = buildWithVite(root, {
+    } = await buildWithVite(root, {
       content: ["index.html", "src/**/*.js"],
     });
 
@@ -1161,8 +1112,8 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(code).not.toContain("unused-inline");
   });
 
-  it("fails with an explanation in build.rolldownOptions.plugins", () => {
-    const { error } = buildWithVite(
+  it("fails with an explanation in build.rolldownOptions.plugins", async () => {
+    const { error } = await buildWithVite(
       root,
       { content: ["index.html", "src/**/*.js"] },
       "rolldownOptions",
@@ -1171,8 +1122,8 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(error).toMatch(/must be in the `plugins` array of the Vite config/);
   });
 
-  it("fails with an explanation for a copy of the plugin in build.rolldownOptions.plugins", () => {
-    const { error } = buildWithVite(
+  it("fails with an explanation for a copy of the plugin in build.rolldownOptions.plugins", async () => {
+    const { error } = await buildWithVite(
       root,
       { content: ["index.html", "src/**/*.js"] },
       "rolldownOptionsCopy",
@@ -1181,8 +1132,8 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(error).toMatch(/must be in the `plugins` array of the Vite config/);
   });
 
-  it("fails with an explanation with enforce: post", () => {
-    const { error } = buildWithVite(
+  it("fails with an explanation with enforce: post", async () => {
+    const { error } = await buildWithVite(
       root,
       { content: ["index.html", "src/**/*.js"] },
       "post",
@@ -1191,7 +1142,7 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
     expect(error).toMatch(/without `enforce: "post"`/);
   });
 
-  it("only outputs the css that Vite bundles in its css files", () => {
+  it("only outputs the css that Vite bundles in its css files", async () => {
     // the path of the root has glob characters, and is not the current
     // directory
     const outputRoot = fs.mkdtempSync(
@@ -1227,7 +1178,7 @@ describe("rollup-plugin-purgecss in a real Vite build", () => {
         css = [],
         styles,
         error,
-      } = buildWithVite(outputRoot, {
+      } = await buildWithVite(outputRoot, {
         content: ["index.html", "src/**/*.js"],
         captureOutput: true,
       });

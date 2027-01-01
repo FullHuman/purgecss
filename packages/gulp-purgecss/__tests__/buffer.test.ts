@@ -1,7 +1,19 @@
 import gulpPurgecss from "../src/";
-import PluginError from "plugin-error";
 import File from "vinyl";
+import { once } from "events";
 import internal from "stream";
+import type { MockInstance } from "vitest";
+
+/** returns the next file of the stream, and rejects if the stream fails */
+async function purgeFile(
+  stream: internal.Transform,
+  file: File,
+): Promise<File.BufferFile> {
+  const data = once(stream, "data");
+  stream.write(file);
+  const [purgedFile] = await data;
+  return purgedFile;
+}
 
 describe("gulp-purgecss with buffer", () => {
   let myGulpPurgecss: internal.Transform;
@@ -16,28 +28,22 @@ describe("gulp-purgecss with buffer", () => {
     });
   });
 
-  it("returns a buffer", (done) => {
-    myGulpPurgecss.write(fileTest);
-    myGulpPurgecss.once("data", (file) => {
-      expect(file.isBuffer()).toBe(true);
-      done();
-    });
+  it("returns a buffer", async () => {
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    expect(file.isBuffer()).toBe(true);
   });
 
-  it("returns a purified css buffer", (done) => {
-    myGulpPurgecss.write(fileTest);
-    myGulpPurgecss.once("data", (file) => {
-      const result = file.contents.toString("utf8");
-      expect(result.includes("used")).toBe(true);
-      expect(result.includes("unused")).toBe(false);
-      expect(result.includes("a")).toBe(true);
-      done();
-    });
+  it("returns a purified css buffer", async () => {
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    const result = file.contents.toString("utf8");
+    expect(result.includes("used")).toBe(true);
+    expect(result.includes("unused")).toBe(false);
+    expect(result.includes("a")).toBe(true);
   });
 });
 
 describe("gulp-purgecss with buffer and the rejected option", () => {
-  it("returns the rejected selectors instead of the purified css", (done) => {
+  it("returns the rejected selectors instead of the purified css", async () => {
     const fileTest = new File({
       contents: Buffer.from(
         ".unused { color: blue; } .used { color: red; } .also-unused { color: green; }",
@@ -49,15 +55,12 @@ describe("gulp-purgecss with buffer and the rejected option", () => {
       rejected: true,
     });
 
-    myGulpPurgecss.write(fileTest);
-    myGulpPurgecss.once("data", (file) => {
-      const result = file.contents.toString("utf8");
-      expect(result).toBe(".unused {}\n.also-unused {}");
-      done();
-    });
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    const result = file.contents.toString("utf8");
+    expect(result).toBe(".unused {}\n.also-unused {}");
   });
 
-  it("returns an empty file when no selector is rejected", (done) => {
+  it("returns an empty file when no selector is rejected", async () => {
     const fileTest = new File({
       contents: Buffer.from(".used { color: red; }", "utf-8"),
     });
@@ -66,72 +69,55 @@ describe("gulp-purgecss with buffer and the rejected option", () => {
       rejected: true,
     });
 
-    myGulpPurgecss.write(fileTest);
-    myGulpPurgecss.once("data", (file) => {
-      expect(file.contents.toString("utf8")).toBe("");
-      done();
-    });
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    expect(file.contents.toString("utf8")).toBe("");
   });
 });
 
 describe("gulp-purgecss with buffer and the content files", () => {
-  let warn: jest.SpyInstance;
+  let warn: MockInstance;
   beforeEach(() => {
-    warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   });
   afterEach(() => {
     warn.mockRestore();
   });
 
-  function purge(
+  async function purge(
     options: Parameters<typeof gulpPurgecss>[0],
-    done: jest.DoneCallback,
-    onData: (css: string) => void,
-  ) {
+  ): Promise<string> {
     const fileTest = new File({
       contents: Buffer.from(".unused { color: blue; } .used { color: red; }"),
     });
-    const myGulpPurgecss = gulpPurgecss(options);
-    myGulpPurgecss.once("error", done);
-    myGulpPurgecss.once("data", (file: File.BufferFile) => {
-      onData(file.contents.toString("utf8"));
-      done();
-    });
-    myGulpPurgecss.write(fileTest);
+    const file = await purgeFile(gulpPurgecss(options), fileTest);
+    return file.contents.toString("utf8");
   }
 
-  it("warns when no content file matches", (done) => {
-    purge({ content: ["./__tests__/missing/**/*.html"] }, done, (css) => {
-      expect(css).toBe("");
-      expect(warn).toHaveBeenCalledWith(
-        "No files found from the passed PurgeCSS option 'content'.",
-      );
-    });
-  });
-
-  it("does not warn when a content file matches", (done) => {
-    purge({ content: ["./__tests__/*.html"] }, done, (css) => {
-      expect(css).toBe(".used { color: red; }");
-      expect(warn).not.toHaveBeenCalled();
-    });
-  });
-
-  it("skips the content files matching skippedContentGlobs", (done) => {
-    purge(
-      {
-        content: ["./__tests__/*.html"],
-        skippedContentGlobs: ["./__tests__/test.html"],
-      },
-      done,
-      (css) => {
-        expect(css).toBe("");
-      },
+  it("warns when no content file matches", async () => {
+    const css = await purge({ content: ["./__tests__/missing/**/*.html"] });
+    expect(css).toBe("");
+    expect(warn).toHaveBeenCalledWith(
+      "No files found from the passed PurgeCSS option 'content'.",
     );
+  });
+
+  it("does not warn when a content file matches", async () => {
+    const css = await purge({ content: ["./__tests__/*.html"] });
+    expect(css).toBe(".used { color: red; }");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("skips the content files matching skippedContentGlobs", async () => {
+    const css = await purge({
+      content: ["./__tests__/*.html"],
+      skippedContentGlobs: ["./__tests__/test.html"],
+    });
+    expect(css).toBe("");
   });
 });
 
 describe("gulp-purgecss with buffer and invalid css", () => {
-  it("emits a gulp-purgecss plugin error", (done) => {
+  it("emits a gulp-purgecss plugin error", async () => {
     const fileTest = new File({
       contents: Buffer.from(".used { color: blue;", "utf-8"),
     });
@@ -139,12 +125,10 @@ describe("gulp-purgecss with buffer and invalid css", () => {
       content: ["./__tests__/test.html"],
     });
 
-    myGulpPurgecss.once("error", (error: PluginError) => {
-      expect(error.plugin).toBe("gulp-purgecss");
-      expect(error.message).toContain("Unclosed block");
-      done();
+    await expect(purgeFile(myGulpPurgecss, fileTest)).rejects.toMatchObject({
+      plugin: "gulp-purgecss",
+      message: expect.stringContaining("Unclosed block"),
     });
-    myGulpPurgecss.write(fileTest);
   });
 });
 
@@ -162,7 +146,7 @@ describe("gulp-purgecss with buffer and source maps", () => {
     return fileTest;
   }
 
-  it("applies the source map of the purged css", (done) => {
+  it("applies the source map of the purged css", async () => {
     // source map as initialized by gulp-sourcemaps
     const fileTest = createFile({
       version: 3,
@@ -176,19 +160,15 @@ describe("gulp-purgecss with buffer and source maps", () => {
       content: ["./__tests__/test.html"],
     });
 
-    myGulpPurgecss.once("error", done);
-    myGulpPurgecss.once("data", (file: File.BufferFile) => {
-      expect(file.contents.toString("utf8")).toBe(".used { color: red; }\n");
-      expect(file.sourceMap.file).toBe("css/style.css");
-      expect(file.sourceMap.sources).toEqual(["css/style.css"]);
-      // the first line of the purged css comes from the second line
-      expect(file.sourceMap.mappings).toMatch(/^AACA/);
-      done();
-    });
-    myGulpPurgecss.write(fileTest);
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    expect(file.contents.toString("utf8")).toBe(".used { color: red; }\n");
+    expect(file.sourceMap.file).toBe("css/style.css");
+    expect(file.sourceMap.sources).toEqual(["css/style.css"]);
+    // the first line of the purged css comes from the second line
+    expect(file.sourceMap.mappings).toMatch(/^AACA/);
   });
 
-  it("chains the source map with the previous one", (done) => {
+  it("chains the source map with the previous one", async () => {
     // previous step mapped the second line of the css to the fifth line of
     // the scss file
     const fileTest = createFile({
@@ -202,13 +182,9 @@ describe("gulp-purgecss with buffer and source maps", () => {
       content: ["./__tests__/test.html"],
     });
 
-    myGulpPurgecss.once("error", done);
-    myGulpPurgecss.once("data", (file: File.BufferFile) => {
-      expect(file.sourceMap.sources).toEqual(["scss/style.scss"]);
-      // the first line of the purged css comes from the fifth line of the scss
-      expect(file.sourceMap.mappings).toMatch(/^AAIA/);
-      done();
-    });
-    myGulpPurgecss.write(fileTest);
+    const file = await purgeFile(myGulpPurgecss, fileTest);
+    expect(file.sourceMap.sources).toEqual(["scss/style.scss"]);
+    // the first line of the purged css comes from the fifth line of the scss
+    expect(file.sourceMap.mappings).toMatch(/^AAIA/);
   });
 });

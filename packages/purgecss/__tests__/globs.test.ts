@@ -26,8 +26,8 @@ describe("Glob", () => {
   });
 
   // Uses the built ES module: when Node imports fast-glob, a CommonJS module,
-  // from an ES module, `sync` is only a property of its default export. ts-jest
-  // compiles the imports to `require()`, which hides it.
+  // from an ES module, `sync` is only a property of its default export. Vitest
+  // also makes it a named export, which hides it.
   it("glob expressions in content/css work with the ES module build", () => {
     const esmBuild = pathToFileURL(
       path.join(__dirname, "../lib/purgecss.esm.js"),

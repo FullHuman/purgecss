@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "build": "ts-node build.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",

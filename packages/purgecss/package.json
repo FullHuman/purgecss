@@ -40,7 +40,7 @@
   },
   "scripts": {
     "build": "ts-node build.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "dependencies": {
     "commander": "^15.0.0",

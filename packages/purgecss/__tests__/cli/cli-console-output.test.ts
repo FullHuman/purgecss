@@ -7,7 +7,7 @@ describe("PurgeCSS CLI console output", () => {
 
   it("should log the result if output is not specified", async () => {
     const originalConsoleLog = console.log;
-    console.log = jest.fn();
+    console.log = vi.fn();
     program.parse([
       "purgecss",
       "",

@@ -37,7 +37,7 @@ describe("Purgecss postcss plugin", () => {
     "remove unused css with contentFunction option successfully: $name",
     async ({ name, input, output }) => {
       const sourceFileName = `src/${name}/${name}.css`;
-      const contentFunction = jest
+      const contentFunction = vi
         .fn()
         .mockReturnValue([`${__dirname}/fixtures/src/${name}/${name}.html`]);
 
