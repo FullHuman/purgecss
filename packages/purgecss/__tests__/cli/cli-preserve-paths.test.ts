@@ -103,4 +103,79 @@ describe("PurgeCSS CLI preserve paths", () => {
     expect(nestedCss).toContain(".nested-class");
     expect(nestedCss).not.toContain(".unused-nested");
   });
+
+  describe("css files in a parent folder", () => {
+    const cwd = process.cwd();
+    const parentFolder = path.resolve(tempFolder, "parent");
+    const sharedCss = path.resolve(parentFolder, "shared/style.css");
+
+    beforeEach(async () => {
+      await asyncFs.rm(parentFolder, { recursive: true, force: true });
+      await asyncFs.mkdir(path.resolve(parentFolder, "project"), {
+        recursive: true,
+      });
+      await asyncFs.mkdir(path.dirname(sharedCss), { recursive: true });
+      await asyncFs.copyFile(`${CLI_TEST_FOLDER}/src/root.css`, sharedCss);
+      process.chdir(path.resolve(parentFolder, "project"));
+    });
+
+    afterEach(() => {
+      process.chdir(cwd);
+    });
+
+    it("should write them inside the output folder", async () => {
+      const program = parseCommandOptions(new Command());
+      program.parse([
+        "purgecss",
+        "",
+        "--content",
+        `${CLI_TEST_FOLDER}/src/content.html`,
+        "--css",
+        "../shared/style.css",
+        "--output",
+        "out",
+        "--preserve-paths",
+      ]);
+      await run(program);
+
+      const css = (
+        await asyncFs.readFile(
+          path.resolve(parentFolder, "project/out/shared/style.css"),
+        )
+      ).toString();
+      expect(css).toContain(".root-class");
+      expect(css).not.toContain(".unused-root");
+      await expect(
+        asyncFs.access(path.resolve(parentFolder, "project/shared")),
+      ).rejects.toThrow();
+    });
+
+    it("should not overwrite them with an output folder in a parent folder", async () => {
+      const program = parseCommandOptions(new Command());
+      program.parse([
+        "purgecss",
+        "",
+        "--content",
+        `${CLI_TEST_FOLDER}/src/content.html`,
+        "--css",
+        "../shared/style.css",
+        "--output",
+        "../out",
+        "--preserve-paths",
+      ]);
+      await run(program);
+
+      const css = (
+        await asyncFs.readFile(
+          path.resolve(parentFolder, "out/shared/style.css"),
+        )
+      ).toString();
+      expect(css).toContain(".root-class");
+      expect(css).not.toContain(".unused-root");
+      // the css file it was read from is unchanged
+      expect((await asyncFs.readFile(sharedCss)).toString()).toContain(
+        ".unused-root",
+      );
+    });
+  });
 });
