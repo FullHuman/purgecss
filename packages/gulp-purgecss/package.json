@@ -41,7 +41,7 @@
   "dependencies": {
     "plugin-error": "^2.0.1",
     "purgecss": "workspace:^",
-    "through2": "^5.0.12",
+    "through2": "^5.0.15",
     "vinyl-sourcemaps-apply": "^0.2.1"
   },
   "devDependencies": {
