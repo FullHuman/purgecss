@@ -14,11 +14,11 @@
     "@types/node": "^26.6.6",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.76.0",
-    "@vuepress/bundler-vite": "^2.0.0-rc.31",
-    "@vuepress/plugin-markdown-tab": "^2.0.0-rc.137",
-    "@vuepress/plugin-search": "^2.0.0-rc.137",
-    "@vuepress/plugin-sitemap": "^2.0.0-rc.137",
-    "@vuepress/theme-default": "2.0.0-rc.137",
+    "@vuepress/bundler-vite": "^2.0.0-rc.33",
+    "@vuepress/plugin-markdown-tab": "^2.0.0-rc.144",
+    "@vuepress/plugin-search": "^2.0.0-rc.144",
+    "@vuepress/plugin-sitemap": "^2.0.0-rc.144",
+    "@vuepress/theme-classic": "2.0.0-rc.144",
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
     "eslint": "^10.13.0",
@@ -33,7 +33,7 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "vue": "^3.5.48",
-    "vuepress": "2.0.0-rc.31"
+    "vuepress": "2.0.0-rc.33"
   },
   "scripts": {
     "build": "pnpm -r run build",

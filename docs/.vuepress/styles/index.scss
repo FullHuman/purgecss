@@ -104,12 +104,12 @@
   --external-link-c-icon: var(--lr-faint);
 
   // plugin-search
-  --search-bg-color: var(--lr-surface);
-  --search-accent-color: var(--lr-accent);
-  --search-text-color: var(--lr-ink);
-  --search-border-color: var(--lr-line-strong);
-  --search-item-text-color: var(--lr-ink-2);
-  --search-item-focus-bg-color: var(--lr-accent-tint);
+  --search-c-bg: var(--lr-surface);
+  --search-c-accent: var(--lr-accent);
+  --search-c-text: var(--lr-ink);
+  --search-c-divider: var(--lr-line-strong);
+  --search-c-item-text: var(--lr-ink-2);
+  --search-c-item-focus: var(--lr-accent-tint);
 
   // plugin-back-to-top and plugin-nprogress
   --back-to-top-c-accent: var(--lr-accent);
@@ -239,7 +239,7 @@ input:focus-visible {
   }
 }
 
-.search-box input {
+.vp-search-bar input {
   min-height: 2.25rem;
   border: 1px solid var(--lr-line-strong);
   border-radius: var(--lr-radius-control);
@@ -254,13 +254,13 @@ input:focus-visible {
   }
 }
 
-.search-box .suggestions {
+.vp-search-bar .vp-search-bar-suggestions {
   border: 1px solid var(--lr-line);
   border-radius: var(--lr-radius-card);
   background-color: var(--lr-surface);
   box-shadow: var(--lr-shadow-lg);
 
-  .suggestion {
+  .vp-search-bar-suggestion {
     border-radius: var(--lr-radius-md);
   }
 }

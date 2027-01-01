@@ -1,6 +1,6 @@
 import { defineUserConfig } from "vuepress";
 import type { HeadConfig, Page, PluginObject } from "vuepress";
-import { defaultTheme } from "@vuepress/theme-default";
+import { classicTheme } from "@vuepress/theme-classic";
 import { searchPlugin } from "@vuepress/plugin-search";
 import { sitemapPlugin } from "@vuepress/plugin-sitemap";
 import { viteBundler } from "@vuepress/bundler-vite";
@@ -137,31 +137,31 @@ const getEnglishSidebar = () => [
     children: [
       {
         text: "About PurgeCSS",
-        link: "/introduction",
+        link: "/introduction.html",
       },
       {
         text: "Getting Started",
-        link: "/getting-started",
+        link: "/getting-started.html",
       },
       {
         text: "Configuration",
-        link: "/configuration",
+        link: "/configuration.html",
       },
       {
         text: "Command Line Interface",
-        link: "/CLI",
+        link: "/CLI.html",
       },
       {
         text: "Programmatic API",
-        link: "/api",
+        link: "/api.html",
       },
       {
         text: "Safelisting",
-        link: "/safelisting",
+        link: "/safelisting.html",
       },
       {
         text: "Extractors",
-        link: "/extractors",
+        link: "/extractors.html",
       },
     ],
   },
@@ -170,27 +170,27 @@ const getEnglishSidebar = () => [
     children: [
       {
         text: "PostCSS",
-        link: "/plugins/postcss",
+        link: "/plugins/postcss.html",
       },
       {
         text: "Webpack",
-        link: "/plugins/webpack",
+        link: "/plugins/webpack.html",
       },
       {
         text: "Rollup",
-        link: "/plugins/rollup",
+        link: "/plugins/rollup.html",
       },
       {
         text: "Gulp",
-        link: "/plugins/gulp",
+        link: "/plugins/gulp.html",
       },
       {
         text: "Grunt",
-        link: "/plugins/grunt",
+        link: "/plugins/grunt.html",
       },
       {
         text: "Gatsby",
-        link: "/plugins/gatsby",
+        link: "/plugins/gatsby.html",
       },
     ],
   },
@@ -199,52 +199,52 @@ const getEnglishSidebar = () => [
     children: [
       {
         text: "Vue",
-        link: "/guides/vue",
+        link: "/guides/vue.html",
       },
       {
         text: "React",
-        link: "/guides/react",
+        link: "/guides/react.html",
       },
       {
         text: "Angular",
-        link: "/guides/angular",
+        link: "/guides/angular.html",
       },
       {
         text: "Next.js",
-        link: "/guides/next",
+        link: "/guides/next.html",
       },
       {
         text: "Nuxt.js",
-        link: "/guides/nuxt",
+        link: "/guides/nuxt.html",
       },
       {
         text: "Razzle",
-        link: "/guides/razzle",
+        link: "/guides/razzle.html",
       },
       {
         text: "WordPress",
-        link: "/guides/wordpress",
+        link: "/guides/wordpress.html",
       },
       {
         text: "Hugo",
-        link: "/guides/hugo",
+        link: "/guides/hugo.html",
       },
     ],
   },
   {
     text: "Comparison",
-    link: "/comparison",
+    link: "/comparison.html",
   },
   {
     text: "Common Questions",
     children: [
       {
         text: "How to use with CSS modules",
-        link: "/css_modules",
+        link: "/css_modules.html",
       },
       {
         text: "How to use with Ant Design",
-        link: "/ant_design",
+        link: "/ant_design.html",
       },
     ],
   },
@@ -256,31 +256,31 @@ const getFrenchSidebar = () => [
     children: [
       {
         text: "À propos de PurgeCSS",
-        link: "/fr/introduction",
+        link: "/fr/introduction.html",
       },
       {
         text: "Démarrage rapide",
-        link: "/fr/getting-started",
+        link: "/fr/getting-started.html",
       },
       {
         text: "Configuration",
-        link: "/fr/configuration",
+        link: "/fr/configuration.html",
       },
       {
         text: "Interface en ligne de commande",
-        link: "/fr/CLI",
+        link: "/fr/CLI.html",
       },
       {
         text: "API programmatique",
-        link: "/fr/api",
+        link: "/fr/api.html",
       },
       {
         text: "Liste blanche",
-        link: "/fr/safelisting",
+        link: "/fr/safelisting.html",
       },
       {
         text: "Extracteurs",
-        link: "/fr/extractors",
+        link: "/fr/extractors.html",
       },
     ],
   },
@@ -289,27 +289,27 @@ const getFrenchSidebar = () => [
     children: [
       {
         text: "PostCSS",
-        link: "/fr/plugins/postcss",
+        link: "/fr/plugins/postcss.html",
       },
       {
         text: "Webpack",
-        link: "/fr/plugins/webpack",
+        link: "/fr/plugins/webpack.html",
       },
       {
         text: "Rollup",
-        link: "/fr/plugins/rollup",
+        link: "/fr/plugins/rollup.html",
       },
       {
         text: "Gulp",
-        link: "/fr/plugins/gulp",
+        link: "/fr/plugins/gulp.html",
       },
       {
         text: "Grunt",
-        link: "/fr/plugins/grunt",
+        link: "/fr/plugins/grunt.html",
       },
       {
         text: "Gatsby",
-        link: "/fr/plugins/gatsby",
+        link: "/fr/plugins/gatsby.html",
       },
     ],
   },
@@ -318,52 +318,52 @@ const getFrenchSidebar = () => [
     children: [
       {
         text: "Vue",
-        link: "/fr/guides/vue",
+        link: "/fr/guides/vue.html",
       },
       {
         text: "React",
-        link: "/fr/guides/react",
+        link: "/fr/guides/react.html",
       },
       {
         text: "Angular",
-        link: "/fr/guides/angular",
+        link: "/fr/guides/angular.html",
       },
       {
         text: "Next.js",
-        link: "/fr/guides/next",
+        link: "/fr/guides/next.html",
       },
       {
         text: "Nuxt.js",
-        link: "/fr/guides/nuxt",
+        link: "/fr/guides/nuxt.html",
       },
       {
         text: "Razzle",
-        link: "/fr/guides/razzle",
+        link: "/fr/guides/razzle.html",
       },
       {
         text: "WordPress",
-        link: "/fr/guides/wordpress",
+        link: "/fr/guides/wordpress.html",
       },
       {
         text: "Hugo",
-        link: "/fr/guides/hugo",
+        link: "/fr/guides/hugo.html",
       },
     ],
   },
   {
     text: "Comparaison",
-    link: "/fr/comparison",
+    link: "/fr/comparison.html",
   },
   {
     text: "Questions fréquentes",
     children: [
       {
         text: "Utilisation avec les modules CSS",
-        link: "/fr/css_modules",
+        link: "/fr/css_modules.html",
       },
       {
         text: "Utilisation avec Ant Design",
-        link: "/fr/ant_design",
+        link: "/fr/ant_design.html",
       },
     ],
   },
@@ -470,7 +470,7 @@ export default defineUserConfig({
       },
     ],
   ],
-  theme: defaultTheme({
+  theme: classicTheme({
     hostname: HOSTNAME,
     logo: "/logo.png",
     logoAlt: "PurgeCSS",
