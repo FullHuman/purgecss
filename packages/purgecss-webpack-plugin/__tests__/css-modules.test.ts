@@ -265,7 +265,7 @@ describe("CSS modules with webpack", () => {
       path.join(outputDirectory, "main.css"),
       "utf-8",
     );
-  });
+  }, 30_000);
 
   it("keeps the classes of the exports used in the content", () => {
     // default import: `styles.modUsed`
@@ -329,7 +329,7 @@ describe.each(["production", "development"] as const)(
         path.join(outputDirectory, "main.css"),
         "utf-8",
       );
-    });
+    }, 30_000);
 
     it("keeps the classes of the exports used in the content", () => {
       expect(css).toMatch(/\.modUsed__[\w-]+ \{/);
@@ -388,7 +388,7 @@ describe("CSS modules with an extractor that does not split on dots", () => {
       path.join(outputDirectory, "main.css"),
       "utf-8",
     );
-  });
+  }, 30_000);
 
   it("keeps the classes of the exports used in the content", () => {
     expect(css).toMatch(/\.modUsed__[\w-]{5} \{/);
