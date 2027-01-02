@@ -109,8 +109,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2027-01-01",
-      "result": "01-01 pm: main 041894d. #1677/#1670/#1668/#1666/#1662 each merged locally with main: build, typecheck, tests pass under Vitest. #1667 merges clean. #1678 conflicts (lockfile) -> superseded by new minimatch PR. 8 RA PRs open.",
+      "checked_at": "2027-01-02",
+      "result": "01-02: main still 041894d (no change since 01-01 pm verification). git merge-tree: #1705/#1677/#1670/#1668/#1667/#1666/#1662 merge clean, #1678 conflicts. No human comments on RA PRs. 8 RA PRs open -> maintenance-only.",
       "follow_up": "Build/Test does not run on RA PRs: verify via local worktree merge. push_to_pull_request_branch: repo + exact head ref (hash suffix). Never merge main into PR branches (squashed merge would show main in the diff)."
     },
     {
@@ -209,7 +209,7 @@
     {
       "task": 2,
       "item": "untouched-older-issues",
-      "note": "All open issues addressed/deferred; no human issue activity as of 01-01 20h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (conflicts, now also jest.config.ts deleted). #1593 close suggested."
+      "note": "All open issues addressed/deferred; no human issue activity as of 01-02 07h. #170 unlabelled by design. #803 clarification pending since 10-27 (no self follow-up). #1339 = #1495 (conflicts). #1593 close suggested."
     },
     {
       "task": 6,
@@ -244,12 +244,12 @@
     {
       "task": 6,
       "item": "pr-minimatch",
-      "note": "#1678 conflicts after #1703. Replacement draft PR created 01-01 pm: 'build: update minimatch to 11.0.31 (on top of the Vitest lockfile)' (local branch repo-assist/eng-minimatch-refresh-2027-01-01; find number by title). Monthly: Close #1678."
+      "note": "Replacement draft PR #1705 (branch repo-assist/eng-minimatch-refresh-2027-01-01-424a5e327f653f78), lockfile only, behind=0 on 041894d. #1678 conflicts: monthly Close #1678 (also frees a PR slot)."
     },
     {
       "task": 2,
       "item": "pr-1704",
-      "note": "Community PR #1704 (css paths with backslashes/glob chars, css no-files warning). Commented 01-01: jest.fn() -> vi.fn() after #1703; with that, typecheck + 442 purgecss tests pass, 3 new tests fail without fix. Re-engage only on new activity."
+      "note": "Community PR #1704 (css paths with backslashes/glob chars, css no-files warning). Commented 01-01: jest.fn() -> vi.fn() after #1703; verified fix on main. Labelled bug 01-02. Re-engage only on new activity."
     },
     {
       "task": 7,
